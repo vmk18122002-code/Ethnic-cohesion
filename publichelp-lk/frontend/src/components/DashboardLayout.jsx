@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useOutlet } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
 import { Menu, Search, Phone } from 'lucide-react';
 import Sidebar, { useNav } from './Sidebar.jsx';
 import { HelpFab, LangSwitch } from './ui.jsx';
@@ -66,9 +65,7 @@ export default function DashboardLayout() {
             <a href="tel:1962" className="btn btn-dark btn-sm hide-sm" title={t('notClear')}><Phone size={14} /> 1962</a>
           </div>
         </header>
-        <AnimatePresence mode="wait">
-          <div key={path}>{outlet}</div>
-        </AnimatePresence>
+        {outlet}
       </div>
       {mobile && <HelpFab />}
     </div>
