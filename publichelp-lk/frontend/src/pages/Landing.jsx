@@ -90,7 +90,7 @@ export default function Landing() {
             </motion.form>
 
             <motion.div variants={fadeUp} style={{ marginTop: 20 }}>
-              <Link to="/get-started" className="card card-pad hover-lift row gap-16" style={{ maxWidth: 420, alignItems: 'center' }}>
+              <Link to="/app" className="card card-pad hover-lift row gap-16" style={{ maxWidth: 420, alignItems: 'center' }}>
                 <div className="icon-tile solid"><ArrowRight size={20} /></div>
                 <div>
                   <b style={{ fontSize: 16, color: 'var(--ink)' }}>{t('getStarted')}</b>
