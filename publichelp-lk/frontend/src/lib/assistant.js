@@ -2,12 +2,18 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase.js';
 import { cases, sources, LAST_CHECKED } from '../data/passport.js';
 import { localizeCase } from './localize.js';
+import { classifyQuestion } from './hfClassifier.js';
 
 // Task-oriented guidance (proposal steps 1-5):
 // 1 ask a real-life question -> 2 detect goal + language -> 3 retrieve official evidence
 // -> 4 present a clear sequence -> 5 link to the responsible agency.
-// This is a transparent rule-based matcher; it can later be swapped for an LLM + retrieval
-// pipeline, as long as answers still come only from the verified case data.
+// A multilingual sentence-embedding model running in the browser (see
+// hfClassifier.js) judges which known case the question is closest to in
+// meaning; it never writes the answer itself. If the model fails to load/run,
+// this falls back to the rule-based keyword matcher below so the assistant
+// still works.
+const HIGH_CONF = 0.65;
+const LOW_CONF = 0.45;
 
 function detectLanguage(text) {
   if (/[඀-෿]/.test(text)) return 'si';
@@ -64,13 +70,36 @@ function score(text) {
 export async function askAssistant(question) {
   const text = String(question || '').trim().slice(0, 500).toLowerCase();
   const language = detectLanguage(text);
-  const ranked = has(text, DOMAIN) ? score(text) : cases.map((c) => ({ c, s: 0 }));
+  const inDomain = has(text, DOMAIN);
+
+  // Try the model first (only when the question is at least about passports at
+  // all - same safety boundary as before, and it saves a call on off-topic text).
+  let ranked = null;
+  let usedModel = false;
+  if (inDomain) {
+    // Bare titles don't give the embedding model enough to go on (e.g. "name
+    // issue on passport" vs "Official passport" look closer than "Official
+    // passport" vs "Alterations (amendments)" by title text alone) - folding
+    // in each case's keywords gives it much more to compare against.
+    const labels = cases.map((c) => `${c.title}. Keywords: ${c.keywords.join(', ')}`);
+    const classified = await classifyQuestion(question.trim().slice(0, 500), labels);
+    if (classified) {
+      const byLabel = new Map(labels.map((l, i) => [l, cases[i]]));
+      ranked = classified.map((r) => ({ c: byLabel.get(r.label), s: r.score })).filter((r) => r.c);
+      usedModel = true;
+    }
+  }
+  // Fall back to the rule-based keyword matcher if the model isn't configured
+  // or the API call failed, so the assistant still works either way.
+  if (!ranked) ranked = inDomain ? score(text) : cases.map((c) => ({ c, s: 0 }));
+
   const [top, second] = ranked;
+  const matched = usedModel ? top.s >= LOW_CONF : top.s > 0;
 
   addDoc(collection(db, 'questions'), {
     question: question.slice(0, 500),
     language,
-    matched: top.s > 0 ? top.c.id : null,
+    matched: matched ? top.c.id : null,
     createdAt: serverTimestamp(),
   }).catch(() => { /* logging is best-effort */ });
 
@@ -80,7 +109,7 @@ export async function askAssistant(question) {
     ta: 'இந்த கேள்விக்கு உறுதிப்படுத்தப்பட்ட அதிகாரபூர்வ வழிகாட்டுதலை நாங்கள் கண்டறிய முடியவில்லை. பாதுகாப்பாக இருக்க, குடிவரவு மற்றும் குடியகல்வு திணைக்களத்தை 1962 இல் தொடர்பு கொள்ளவும்.',
   };
 
-  if (top.s === 0) {
+  if (!matched) {
     return {
       language,
       match: null,
@@ -89,7 +118,9 @@ export async function askAssistant(question) {
     };
   }
 
-  const confidence = top.s >= 6 && top.s >= second.s * 1.5 ? 'high' : 'medium';
+  const confidence = usedModel
+    ? (top.s >= HIGH_CONF ? 'high' : 'medium')
+    : (top.s >= 6 && top.s >= second.s * 1.5 ? 'high' : 'medium');
   const c = localizeCase(top.c, language);
   return {
     language,
@@ -106,6 +137,6 @@ export async function askAssistant(question) {
       totalSteps: c.steps.length,
       source: { ...sources[c.source], lastChecked: LAST_CHECKED },
     },
-    alternatives: ranked.slice(1, 3).filter((r) => r.s > 0).map((r) => ({ id: r.c.id, number: r.c.number, title: localizeCase(r.c, language).title })),
+    alternatives: ranked.slice(1, 3).filter((r) => (usedModel ? r.s >= LOW_CONF : r.s > 0)).map((r) => ({ id: r.c.id, number: r.c.number, title: localizeCase(r.c, language).title })),
   };
 }

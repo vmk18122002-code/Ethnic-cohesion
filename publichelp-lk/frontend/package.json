@@ -10,6 +10,7 @@
     "deploy": "vite build && firebase deploy --only hosting,firestore"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "firebase": "^11.0.2",
     "framer-motion": "^11.11.17",
     "lucide-react": "^0.460.0",

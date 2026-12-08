@@ -71,6 +71,7 @@ const STRINGS = {
     // Assistant
     assistantHeadline: 'What do you need help with?',
     assistantIntro: "Describe your situation in Sinhala, Tamil or English. I only answer from verified official sources — if I'm not sure, I'll tell you who to call.",
+    assistantFirstLoad: 'First question may take a little longer — loading a small on-device language model (one-time, then cached).',
     detected: 'Detected', clearMatch: 'Clear match', confirmTask: 'Please confirm this is your task',
     looksLikeYouWant: 'It looks like you want to:', openFullGuide: 'Open full guide & checklist', notQuite: 'Not quite? Try:',
     moreSteps: 'more steps', callHotline: 'Call 1962', askBtn: 'Ask',
@@ -174,6 +175,7 @@ const STRINGS = {
 
     assistantHeadline: 'ඔබට උදව් අවශ්‍ය කුමක්ද?',
     assistantIntro: 'ඔබේ තත්ත්වය සිංහල, දෙමළ හෝ ඉංග්‍රීසි භාෂාවෙන් විස්තර කරන්න. මම පිළිතුරු දෙන්නේ සත්‍යාපිත නිල මූලාශ්‍රවලින් පමණි — මට විශ්වාස නැත්නම්, කාට අමතන්නදැයි මම කියමි.',
+    assistantFirstLoad: 'පළමු ප්‍රශ්නයට ටිකක් වැඩි කාලයක් ගතවිය හැක — කුඩා භාෂා ආකෘතියක් පූරණය වෙමින් (එක් වරක්, පසුව කෑෂ් වේ).',
     detected: 'හඳුනාගත්', clearMatch: 'පැහැදිලි ගැලපීමක්', confirmTask: 'මෙය ඔබේ කාර්යය බව තහවුරු කරන්න',
     looksLikeYouWant: 'ඔබට අවශ්‍ය බව පෙනෙන්නේ:', openFullGuide: 'සම්පූර්ණ මාර්ගෝපදේශය සහ ලැයිස්තුව විවෘත කරන්න', notQuite: 'හරියටම නැද්ද? උත්සාහ කරන්න:',
     moreSteps: 'තවත් පියවර', callHotline: '1962 අමතන්න', askBtn: 'අසන්න',
@@ -271,6 +273,7 @@ const STRINGS = {
 
     assistantHeadline: 'உங்களுக்கு என்ன உதவி தேவை?',
     assistantIntro: 'உங்கள் சூழ்நிலையை சிங்களம், தமிழ் அல்லது ஆங்கிலத்தில் விவரிக்கவும். நான் சரிபார்க்கப்பட்ட அதிகாரபூர்வ மூலங்களிலிருந்து மட்டுமே பதிலளிக்கிறேன் — எனக்கு உறுதியில்லை என்றால், யாரை அழைக்க வேண்டும் என்று சொல்கிறேன்.',
+    assistantFirstLoad: 'முதல் கேள்விக்கு சற்று அதிக நேரம் ஆகலாம் — ஒரு சிறிய மொழி மாதிரி ஏற்றப்படுகிறது (ஒரு முறை, பின்னர் சேமிக்கப்படும்).',
     detected: 'கண்டறியப்பட்டது', clearMatch: 'தெளிவான பொருத்தம்', confirmTask: 'இது உங்கள் பணி என்பதை உறுதிப்படுத்தவும்',
     looksLikeYouWant: 'உங்களுக்கு தேவை என்று தெரிகிறது:', openFullGuide: 'முழு வழிகாட்டி & சரிபார்ப்பு பட்டியலைத் திற', notQuite: 'சரியில்லையா? முயற்சிக்கவும்:',
     moreSteps: 'மேலும் படிகள்', callHotline: '1962 ஐ அழைக்கவும்', askBtn: 'கேள்',

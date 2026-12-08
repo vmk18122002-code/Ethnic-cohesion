@@ -141,7 +141,10 @@ export default function Assistant() {
           {busy && (
             <motion.div className="msg bot" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               <div className="bot-avatar"><Bot size={20} /></div>
-              <div className="typing"><span /><span /><span /></div>
+              <div>
+                <div className="typing"><span /><span /><span /></div>
+                {messages.length <= 1 && <div className="muted small mt-8">{t('assistantFirstLoad')}</div>}
+              </div>
             </motion.div>
           )}
           <div ref={endRef} />
