@@ -46,7 +46,7 @@ export const cases = [
     keywords: ['new', 'renew', 'renewal', 'expired', 'first', 'ordinary', 'normal', 'apply', 'get a passport'],
     steps: [
       { text: 'Confirm you are a Sri Lankan citizen (by descent or by registration).', detail: 'Only citizens are eligible.' },
-      { text: 'Get Form K 35 A.', detail: 'Download it, or collect it free at the Head Office, Regional Offices, Divisional Secretariats or Overseas Missions.' },
+      { text: 'Get Form K 35 A.', detail: 'Download it, or collect it free at the Head Office, Regional Offices, Divisional Secretariats or Overseas Missions.', formsLink: true },
       { text: 'Fill in the form neatly.', detail: 'Read the K 35 A instructions (English, Sinhala or Tamil).' },
       { text: 'Have a digital photo taken at an authorized studio.', detail: 'Photo must be within the last 6 months. Collect the Studio Acknowledgement Note.' },
       { text: 'Prepare your documents (originals plus photocopies).', detail: 'See the document checklist.' },
@@ -110,7 +110,7 @@ export const cases = [
     keywords: ['child', 'baby', 'son', 'daughter', 'kid', 'minor', 'infant', 'below 16', 'under 16', 'children'],
     steps: [
       { text: 'Remember: a child needs a separate passport.', detail: "A child cannot be added to a parent's passport." },
-      { text: 'Get Form K 35 A.' },
+      { text: 'Get Form K 35 A.', formsLink: true },
       { text: 'Take the child to an authorized studio for a digital photo.', detail: 'Collect the Studio Acknowledgement Note.' },
       { text: 'Both parents or the legal guardian must come with the child.', detail: 'Mandatory.' },
       { text: 'Prepare a Consent Letter from the parents / legal guardian.', detail: 'Annex iii is a template for overseas use.' },
@@ -151,7 +151,7 @@ export const cases = [
     duration: 'As normal / urgent service',
     keywords: ['dual', 'dual citizen', 'dual citizenship', 'two citizenships', 'foreign passport'],
     steps: [
-      { text: 'Fill in Form K 35 A.' },
+      { text: 'Fill in Form K 35 A.', formsLink: true },
       { text: 'Get a digital photo at an authorized studio and collect the acknowledgement.' },
       { text: 'Prepare your documents (checklist).' },
       { text: 'Go to the Head Office or a Regional Office and hand in the form and documents.' },
@@ -209,7 +209,7 @@ export const cases = [
     keywords: ['lost abroad', 'stolen abroad', 'lost overseas', 'embassy', 'consulate'],
     steps: [
       { text: 'Make a complaint to the local police and obtain a police report.' },
-      { text: 'Download the lost / stolen passport complaint form and fill it in.', detail: 'Overseas Missions may also use Annex iv.' },
+      { text: 'Download the lost / stolen passport complaint form and fill it in.', detail: 'Overseas Missions may also use Annex iv.', formsLink: true },
       { text: 'Submit the form and police report to the nearest Sri Lankan Embassy or Consulate.', detail: 'The Mission informs the Department, which cancels the passport.' },
       { text: 'If you must return to Sri Lanka soon, apply for an NMRP / Temporary Travel Document.', detail: 'See Case 12.' },
       { text: 'After arriving, apply for a new passport in Sri Lanka.', detail: 'Bring the NMRP and a photocopy of it.' },
@@ -234,7 +234,7 @@ export const cases = [
     keywords: ['overseas', 'abroad', 'foreign country', 'living abroad', 'mission', 'embassy', 'high commission', 'outside sri lanka'],
     steps: [
       { text: 'Find the Sri Lankan Mission in your country, or the nearest one.' },
-      { text: 'Download the overseas Form K 35 A (new_om_application_form.pdf).', detail: 'This is a different file from the form used in Sri Lanka. Or collect it at the Mission.' },
+      { text: 'Download the overseas Form K 35 A (new_om_application_form.pdf).', detail: 'This is a different file from the form used in Sri Lanka. Or collect it at the Mission.', formsLink: true },
       { text: 'Fill it in and sign the Client Undertaking Section (CUS).', detail: 'No application is accepted without your signature in the CUS.' },
       { text: 'Prepare supporting documents (Annex i, ii, iii, v as applicable).' },
       { text: 'Hand in the application at the Mission and collect the Instruction Note.', detail: 'It explains what happens next.' },
@@ -286,7 +286,7 @@ export const cases = [
     duration: 'About 1 hour 30 minutes',
     keywords: ['amend', 'amendment', 'alteration', 'change name', 'name change', 'correct', 'correction', 'profession', 'nic number', 'married name', 'delete child'],
     steps: [
-      { text: 'Get the amendment form: Form O.', detail: 'Head Office, Regional Offices, Overseas Missions or website.' },
+      { text: 'Get the amendment form: Form O.', detail: 'Head Office, Regional Offices, Overseas Missions or website.', formsLink: true },
       { text: 'Prepare originals and photocopies of the documents.' },
       { text: 'Submit at the Head Office, a Regional Office or an Overseas Mission.' },
       { text: 'Pay LKR 1,200.' },
@@ -315,7 +315,7 @@ export const cases = [
     keywords: ['diplomatic', 'member of parliament', 'vvip', 'ambassador', 'posting'],
     steps: [
       { text: 'Confirm you are eligible (see circular).' },
-      { text: 'Get Form K 35 A and a studio photo.' },
+      { text: 'Get Form K 35 A and a studio photo.', formsLink: true },
       { text: 'Prepare documents and a request letter.', detail: 'MPs: from Parliament. Foreign postings: Ministry of External Affairs. Others: Line Ministry.' },
       { text: 'Submit at the Head Office, Battaramulla only.' },
       { text: 'Pay LKR 10,000 (normal) or LKR 20,000 (urgent).' },
@@ -342,7 +342,7 @@ export const cases = [
     keywords: ['official passport', 'provincial council', 'mayor', 'chairperson', 'all island services', 'government officer'],
     steps: [
       { text: 'Confirm you are eligible (Circular 01/2016).' },
-      { text: 'Get Form K 35 A and a studio photo.' },
+      { text: 'Get Form K 35 A and a studio photo.', formsLink: true },
       { text: 'Prepare documents and a recommendation letter.', detail: 'From the Head of the line ministry / Department / Provincial Council.' },
       { text: 'Submit at the Head Office, Battaramulla.' },
       { text: 'Pay LKR 10,000 (normal) or LKR 20,000 (urgent).' },
@@ -368,7 +368,7 @@ export const cases = [
     keywords: ['nmrp', 'temporary', 'travel document', 'return to sri lanka', 'go home', 'expired abroad', 'icom'],
     steps: [
       { text: 'Confirm you are returning to Sri Lanka soon.' },
-      { text: 'Get the form at the Overseas Mission or download it (overseas Form K 35 A).' },
+      { text: 'Get the form at the Overseas Mission or download it (overseas Form K 35 A).', formsLink: true },
       { text: 'Submit it at the Overseas Mission.' },
       { text: 'Use the document for one-way travel to Sri Lanka only.' },
     ],
@@ -425,7 +425,7 @@ export const cases = [
     duration: 'Working days, 9.00am–3.00pm',
     keywords: ['courier', 'send passport', 'post passport', 'third party', 'hand carry', 'visa application abroad', 'dhl'],
     steps: [
-      { text: 'Download the "Application to Courier Sri Lankan Passports" form.' },
+      { text: 'Download the "Application to Courier Sri Lankan Passports" form.', formsLink: true },
       { text: 'Prepare the documents (checklist).' },
       { text: 'Submit at the Ports Branch, 6th Floor, Head Office.', detail: 'Tel +94 112 101 581.' },
       { text: 'Pay LKR 2,000 per passport (working days, 9.00am–3.00pm).' },

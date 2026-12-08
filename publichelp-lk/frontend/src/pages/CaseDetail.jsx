@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, Check, AlertTriangle, Info, ChevronDown, PhoneCall, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Check, AlertTriangle, Info, ChevronDown, PhoneCall, RotateCcw, FileText, ArrowRight } from 'lucide-react';
 import { api } from '../api.js';
 import { Loader, Page, ProgressRing, SourceBox } from '../components/ui.jsx';
 import { useLang } from '../context/LangContext.jsx';
@@ -77,6 +77,11 @@ export default function CaseDetail() {
                   <div>
                     <div className="t-text">{s.text}</div>
                     {s.detail && <div className="t-detail">{s.detail}</div>}
+                    {s.formsLink && (
+                      <Link to="/app/forms" className="row gap-8 small link mt-8" onClick={(e) => e.stopPropagation()}>
+                        <FileText size={14} /> {t('navForms')} <ArrowRight size={13} />
+                      </Link>
+                    )}
                   </div>
                 </motion.div>
               ))}
