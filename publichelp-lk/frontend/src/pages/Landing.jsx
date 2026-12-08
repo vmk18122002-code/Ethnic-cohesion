@@ -3,12 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import {
   ArrowRight, BadgePlus, Baby, SearchX, Plane, Sparkles, MessageSquareText, Languages, Database, ListOrdered,
-  Landmark, Check, X, ShieldAlert, ShieldCheck, Link2, CreditCard, Car, BookOpen, Scale, Users, Send, CalendarCheck, Search,
+  Landmark, ShieldAlert, ShieldCheck, CreditCard, Car, BookOpen, Scale, Send, Search,
 } from 'lucide-react';
 import { HelpFab, LangSwitch, Logo, Reveal, fadeUp, stagger } from '../components/ui.jsx';
 import PassportArt from '../components/PassportArt.jsx';
 import { useLang } from '../context/LangContext.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
 
 const QUICK = [
   { key: 'newPassport', icon: BadgePlus, to: '/app/cases?category=new' },
@@ -37,7 +36,6 @@ function Counter({ to, suffix = '' }) {
 
 export default function Landing() {
   const { t } = useLang();
-  const { user } = useAuth();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [q, setQ] = useState('');
@@ -67,19 +65,10 @@ export default function Landing() {
           <nav className="nav-links">
             <a href="#how">{t('navHow')}</a>
             <a href="#services">{t('navServices')}</a>
-            <a href="#trust">{t('navTrust')}</a>
-            <a href="#impact">{t('navImpact')}</a>
           </nav>
           <div className="nav-actions">
             <span className="hide-sm"><LangSwitch id="nav-lang" /></span>
-            {user ? (
-              <Link to="/app" className="btn btn-primary btn-sm">Dashboard <ArrowRight size={15} /></Link>
-            ) : (
-              <>
-                <Link to="/signin" className="btn btn-ghost-dark btn-sm hide-sm">{t('signIn')}</Link>
-                <Link to="/signup" className="btn btn-primary btn-sm">{t('signUp')}</Link>
-              </>
-            )}
+            <Link to="/app" className="btn btn-primary btn-sm">{t('getStarted')} <ArrowRight size={15} /></Link>
           </div>
         </div>
       </header>
@@ -99,6 +88,16 @@ export default function Landing() {
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('askPlaceholder')} aria-label="Ask a question" />
               <button className="btn btn-primary" type="submit"><Send size={16} /> {t('askBtn')}</button>
             </motion.form>
+
+            <motion.div variants={fadeUp} style={{ marginTop: 20 }}>
+              <Link to="/get-started" className="card card-pad hover-lift row gap-16" style={{ maxWidth: 420, alignItems: 'center' }}>
+                <div className="icon-tile solid"><ArrowRight size={20} /></div>
+                <div>
+                  <b style={{ fontSize: 16, color: 'var(--ink)' }}>{t('getStarted')}</b>
+                  <p className="muted small" style={{ margin: '4px 0 0' }}>{t('ctaTitle')}</p>
+                </div>
+              </Link>
+            </motion.div>
 
             <motion.div variants={stagger(0.08)} className="quick-grid">
               {QUICK.map((qb) => (
@@ -122,36 +121,6 @@ export default function Landing() {
           <div className="stat"><b><Counter to={3} /></b><span>{t('statLangs')}</span></div>
           <div className="stat"><b><Counter to={17} /></b><span>{t('statForms')}</span></div>
           <div className="stat"><b>1962</b><span>{t('statHotline')}</span></div>
-        </div>
-      </section>
-
-      {/* PROBLEM -> SOLUTION */}
-      <section className="section" id="problem">
-        <div className="container">
-          <Reveal className="section-head">
-            <span className="eyebrow">{t('problemEyebrow')}</span>
-            <h2>{t('problemTitle')}</h2>
-            <p>{t('problemBody')}</p>
-          </Reveal>
-          <div className="compare">
-            <Reveal className="compare-card old">
-              <span className="pill pill-muted">{t('oldLabel')}</span>
-              <h3 style={{ fontSize: 22, marginTop: 14 }}>{t('oldTitle')}</h3>
-              <ul>
-                {t('oldList').map((item) => <li key={item}><X size={18} color="#94a3b8" /> {item}</li>)}
-              </ul>
-            </Reveal>
-            <motion.div className="vs" initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ type: 'spring', delay: 0.3 }}>
-              <ArrowRight size={22} />
-            </motion.div>
-            <Reveal className="compare-card new" delay={0.15}>
-              <span className="pill pill-dark" style={{ position: 'relative' }}>{t('newLabel')}</span>
-              <h3 style={{ fontSize: 22, marginTop: 14, position: 'relative' }}>{t('newTitle')}</h3>
-              <ul>
-                {t('newList').map((item) => <li key={item}><Check size={18} color="var(--blue-400)" /> {item}</li>)}
-              </ul>
-            </Reveal>
-          </div>
         </div>
       </section>
 
@@ -207,59 +176,6 @@ export default function Landing() {
               );
             })}
           </div>
-        </div>
-      </section>
-
-      {/* TRUST */}
-      <section className="section" id="trust" style={{ paddingTop: 0 }}>
-        <div className="container">
-          <Reveal className="section-head">
-            <span className="eyebrow">{t('trustEyebrow')}</span>
-            <h2>{t('trustTitle')}</h2>
-            <p>{t('trustBody')}</p>
-          </Reveal>
-          <Reveal className="card">
-            {t('risks').map(([risk, guard]) => (
-              <div className="risk-row" key={risk}>
-                <div className="risk"><span className="icon-tile dark" style={{ width: 36, height: 36, borderRadius: 10 }}><ShieldAlert size={17} /></span>{risk}</div>
-                <ArrowRight size={18} color="var(--blue-500)" />
-                <div className="guard"><ShieldCheck size={18} color="var(--blue-600)" />{guard}</div>
-              </div>
-            ))}
-          </Reveal>
-          <Reveal className="row wrap gap-12 mt-24">
-            <span className="pill"><Link2 size={13} /> {t('pillSource')}</span>
-            <span className="pill"><CalendarCheck size={13} /> {t('pillChecked')}</span>
-            <span className="pill"><Users size={13} /> {t('pillVerified')}</span>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* IMPACT */}
-      <section className="section dark" id="impact">
-        <div className="container">
-          <Reveal className="section-head center">
-            <span className="eyebrow">{t('impactEyebrow')}</span>
-            <h2>{t('impactTitle')}</h2>
-          </Reveal>
-          <div className="grid grid-2">
-            <Reveal className="card sdg" style={{ background: 'var(--ink-3)', borderColor: 'var(--ink-4)' }}>
-              <div className="sdg-badge" style={{ background: 'var(--blue-700)' }}><div>SDG<b>16</b></div></div>
-              <div><h3 style={{ fontSize: 19 }}>{t('sdg16Title')}</h3><p style={{ color: 'var(--muted-dark)', marginTop: 8 }}>{t('sdg16Body')}</p></div>
-            </Reveal>
-            <Reveal className="card sdg" delay={0.1} style={{ background: 'var(--ink-3)', borderColor: 'var(--ink-4)' }}>
-              <div className="sdg-badge" style={{ background: '#fff', color: 'var(--ink)' }}><div>SDG<b>10</b></div></div>
-              <div><h3 style={{ fontSize: 19 }}>{t('sdg10Title')}</h3><p style={{ color: 'var(--muted-dark)', marginTop: 8 }}>{t('sdg10Body')}</p></div>
-            </Reveal>
-          </div>
-          <Reveal className="cta mt-32" delay={0.1}>
-            <h2>{t('ctaTitle')}</h2>
-            <p>{t('ctaBody')}</p>
-            <div className="row" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link to={user ? '/app' : '/signup'} className="btn btn-white btn-lg">{t('getStarted')} <ArrowRight size={17} /></Link>
-              <a href="tel:1962" className="btn btn-ghost-dark btn-lg">{t('notClear')}</a>
-            </div>
-          </Reveal>
         </div>
       </section>
 

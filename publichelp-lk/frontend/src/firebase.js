@@ -1,5 +1,4 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
 import { initializeFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
@@ -12,7 +11,6 @@ const firebaseConfig = {
 };
 
 export const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
 // Some networks/extensions block Firestore's streaming WebChannel, which otherwise
 // retries with growing backoff (visible as several-second hangs) before falling back.
 // Auto-detecting long-polling up front avoids that multi-second stall.

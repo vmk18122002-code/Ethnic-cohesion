@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, Check, AlertTriangle, Info, ChevronDown, PhoneCall, RotateCcw, CheckCircle2, Loader2 } from 'lucide-react';
+import { ArrowLeft, Check, AlertTriangle, Info, ChevronDown, PhoneCall, RotateCcw } from 'lucide-react';
 import { api } from '../api.js';
 import { Loader, Page, ProgressRing, SourceBox } from '../components/ui.jsx';
 import { useLang } from '../context/LangContext.jsx';
@@ -13,34 +13,22 @@ export default function CaseDetail() {
   const [steps, setSteps] = useState([]);
   const [docs, setDocs] = useState([]);
   const [error, setError] = useState('');
-  const [saving, setSaving] = useState('idle'); // idle | saving | saved
   const [openSpecial, setOpenSpecial] = useState(null);
-  const timer = useRef();
 
   useEffect(() => {
     setData(null);
-    Promise.all([api(`/passport/cases/${id}?lang=${lang}`), api(`/journeys/${id}?lang=${lang}`)])
-      .then(([c, j]) => {
+    api(`/passport/cases/${id}?lang=${lang}`)
+      .then((c) => {
         setData(c.case);
-        setSteps(j.journey?.steps || c.case.steps.map(() => false));
-        setDocs(j.journey?.docs || c.case.documents.map(() => false));
+        setSteps(c.case.steps.map(() => false));
+        setDocs(c.case.documents.map(() => false));
       })
       .catch((e) => setError(e.message));
-    return () => clearTimeout(timer.current);
   }, [id, lang]);
 
-  const persist = (nextSteps, nextDocs) => {
-    setSaving('saving');
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      api(`/journeys/${id}?lang=${lang}`, { method: 'PUT', body: { steps: nextSteps, docs: nextDocs } })
-        .then(() => setSaving('saved'))
-        .catch(() => setSaving('idle'));
-    }, 450);
-  };
-  const toggleStep = (i) => { const n = steps.map((v, k) => (k === i ? !v : v)); setSteps(n); persist(n, docs); };
-  const toggleDoc = (i) => { const n = docs.map((v, k) => (k === i ? !v : v)); setDocs(n); persist(steps, n); };
-  const reset = () => { const s = steps.map(() => false); const d = docs.map(() => false); setSteps(s); setDocs(d); persist(s, d); };
+  const toggleStep = (i) => setSteps((s) => s.map((v, k) => (k === i ? !v : v)));
+  const toggleDoc = (i) => setDocs((d) => d.map((v, k) => (k === i ? !v : v)));
+  const reset = () => { setSteps((s) => s.map(() => false)); setDocs((d) => d.map(() => false)); };
 
   if (error) return <Page><div className="alert alert-error">{error}</div><Link to="/app/cases" className="btn btn-ghost mt-16"><ArrowLeft size={16} /> {t('backToCases')}</Link></Page>;
   if (!data) return <Loader />;
@@ -137,10 +125,6 @@ export default function CaseDetail() {
           <div className="card card-pad" style={{ textAlign: 'center' }}>
             <ProgressRing value={pct} label={t('done')} />
             <div className="mt-16" style={{ fontWeight: 700 }}>{done} {t('of')} {total} {t('done')}</div>
-            <div className="row small muted mt-8" style={{ justifyContent: 'center', minHeight: 20 }}>
-              {saving === 'saving' && <><Loader2 size={14} className="spin" style={{ animation: 'spin 1s linear infinite' }} /> {t('saving')}</>}
-              {saving === 'saved' && <><CheckCircle2 size={14} color="var(--blue-600)" /> {t('savedToAccount')}</>}
-            </div>
             <button className="btn btn-ghost btn-sm mt-16" onClick={reset}><RotateCcw size={14} /> {t('resetProgress')}</button>
           </div>
           <SourceBox source={data.source} />

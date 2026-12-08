@@ -119,13 +119,6 @@ export function ProgressRing({ value, size = 120, label = 'complete' }) {
   );
 }
 
-export function ProgressBar({ value }) {
-  return (
-    <div className="progress">
-      <motion.div initial={{ width: 0 }} animate={{ width: `${value}%` }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} />
-    </div>
-  );
-}
 
 export function Loader() {
   return <div className="loader-page"><div className="spinner" /></div>;

@@ -402,13 +402,14 @@ export const cases = [
     where: 'Head Office (Overseas Missions Branch)',
     fee: 'LKR 300 per copy / LKR 1,200 translation',
     duration: 'Same day',
-    keywords: ['certify', 'certified copy', 'translation', 'arabic', 'found passport', 'found', 'emergency certificate', 'india', 'nepal', 'pilgrim'],
+    keywords: ['certify', 'certified copy', 'translation', 'arabic', 'found passport', 'found', 'emergency certificate', 'india', 'nepal', 'pilgrim', 'child on passport'],
     steps: [
       { text: 'Certified copy: bring the original passport and the copies.', detail: 'Only the data page is certified. LKR 300 per copy.' },
       { text: 'Arabic translation: go in person to the Head Office with your passport.', detail: 'LKR 1,200 per passport.' },
       { text: "Found someone else's passport: post it in a sturdy envelope.", detail: 'Lost / Stolen Passport Desk, International Cooperation Unit, 3rd Floor, Department of Immigration and Emigration, "Suhurupaya", Battaramulla.' },
       { text: 'Found your own passport after reporting it lost: do not use it.', detail: 'Send it to the address above. It cannot be re-validated.' },
       { text: 'Emergency Certificate (India / Nepal pilgrims): valid 2 years, extendable by 2.', detail: 'The site does not give application steps – call 1962.' },
+      { text: "Child on a parent's passport: not allowed.", detail: "A separate passport is needed for every child – see the Child's passport case." },
     ],
     documents: [{ name: 'Original passport' }, { name: 'Photocopies of the data page', note: 'For certification' }],
     source: 'support',
@@ -436,6 +437,9 @@ export const cases = [
       { name: 'Documents justifying why the passport is being sent' },
       { name: "Child's passport: parent's consent + child's Birth Certificate copy", note: 'If below 16' },
       { name: 'Third person: holder\'s letter naming them + their letter to the Controller General', note: 'If hand-carried' },
+    ],
+    special: [
+      { situation: 'Passport issued by the Overseas Missions Branch', docs: "New passport + bio data page copy, the endorsement granted by that branch at the holder's written request, a copy of the authorized person's NIC, courier undertaking letter + copy; if a third person sends it, their consent / undertaking letter." },
     ],
     source: 'ports',
   },
@@ -516,6 +520,8 @@ export const offices = {
     'Printed photos are not accepted – digital photo from an authorized studio only.',
     'Everyone aged 16 to 60 must give fingerprints in person.',
     "Children cannot be added to a parent's passport.",
+    'Form K 35 A is used by all applicants, including children.',
+    'Overseas applicants do not give fingerprints or a digital photo at the Mission.',
   ],
 };
 
@@ -525,7 +531,7 @@ export const contacts = [
   { label: 'Passport enquiries', value: '+94 112 101 520', tel: '+94112101520' },
   { label: 'Lost passport hotline', value: '0112 101 533', tel: '0112101533', note: '8.30am–4.00pm, Mon–Fri' },
   { label: 'Overseas Missions Branch', value: '+94 11 2101524', tel: '+94112101524', email: 'acom@immigration.gov.lk' },
-  { label: 'Ports Branch (courier)', value: '+94 112 101 581', tel: '+94112101581', email: 'dcports@immigration.gov.lk' },
+  { label: 'Ports Branch (courier)', value: '+94 112 101 581', tel: '+94112101581', email: 'dcports@immigration.gov.lk', note: 'Also: aoports@immigration.gov.lk, hoports@immigration.gov.lk' },
   { label: 'Controller General', value: 'controller@immigration.gov.lk', email: 'controller@immigration.gov.lk' },
   { label: 'Fax', value: '011 2885 358' },
 ];

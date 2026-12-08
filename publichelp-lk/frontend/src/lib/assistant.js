@@ -61,14 +61,13 @@ function score(text) {
   return scores.sort((a, b) => b.s - a.s);
 }
 
-export async function askAssistant(question, userId) {
+export async function askAssistant(question) {
   const text = String(question || '').trim().slice(0, 500).toLowerCase();
   const language = detectLanguage(text);
   const ranked = has(text, DOMAIN) ? score(text) : cases.map((c) => ({ c, s: 0 }));
   const [top, second] = ranked;
 
   addDoc(collection(db, 'questions'), {
-    userId: userId ?? null,
     question: question.slice(0, 500),
     language,
     matched: top.s > 0 ? top.c.id : null,

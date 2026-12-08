@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Navigate, useLocation, useNavigate, useOutlet } from 'react-router-dom';
+import { useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { Menu, Search, Phone } from 'lucide-react';
 import Sidebar, { useNav } from './Sidebar.jsx';
-import { HelpFab, LangSwitch, Loader } from './ui.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
+import { HelpFab, LangSwitch } from './ui.jsx';
 import { useLang } from '../context/LangContext.jsx';
 
 function useIsMobile(query = '(max-width: 1024px)') {
@@ -19,7 +18,6 @@ function useIsMobile(query = '(max-width: 1024px)') {
 }
 
 export default function DashboardLayout() {
-  const { user, loading } = useAuth();
   const { t } = useLang();
   const nav = useNav();
   const location = useLocation();
@@ -36,9 +34,6 @@ export default function DashboardLayout() {
 
   useEffect(() => { try { localStorage.setItem('phlk_sidebar', collapsed ? 'mini' : 'full'); } catch { /* ignore */ } }, [collapsed]);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [location.pathname]);
-
-  if (loading) return <Loader />;
-  if (!user) return <Navigate to="/signin" replace state={{ from: location.pathname + location.search }} />;
 
   const path = location.pathname;
   const meta = titles[path]

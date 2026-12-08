@@ -1,8 +1,6 @@
-import { auth } from './firebase.js';
 import { cases, categories, contacts, forms, gaps, offices, sources, LAST_CHECKED, SITE_LAST_UPDATE } from './data/passport.js';
 import { calculateFees, feesTable } from './lib/fees.js';
 import { askAssistant } from './lib/assistant.js';
-import { listJourneys, getJourney, saveJourney, deleteJourney } from './lib/journeys.js';
 import { localizeCase, localizeCategories, localizeForms, localizeOffices, localizeContacts, localizeGaps } from './lib/localize.js';
 
 export class ApiError extends Error {
@@ -16,12 +14,6 @@ export class ApiError extends Error {
 const withSource = (c) => ({ ...c, source: { ...sources[c.source], lastChecked: LAST_CHECKED } });
 const summary = ({ id, number, category, title, summary, where, fee, duration }) =>
   ({ id, number, category, title, summary, where, fee, duration });
-
-function requireUid() {
-  const uid = auth.currentUser?.uid;
-  if (!uid) throw new ApiError('Please sign in to continue.', 401);
-  return uid;
-}
 
 // Mirrors the previous HTTP api(path, { method, body }) contract so every page
 // component keeps working unchanged, now backed by local data + Firestore
@@ -62,17 +54,7 @@ export async function api(path, { method = 'GET', body } = {}) {
     if (route === '/assistant/ask' && method === 'POST') {
       const question = String(body?.question || '').trim().slice(0, 500);
       if (question.length < 3) throw new ApiError('Please type your question.', 400);
-      return askAssistant(question, auth.currentUser?.uid ?? null);
-    }
-
-    if (route === '/journeys' && method === 'GET') return { journeys: await listJourneys(requireUid(), lang) };
-    const journeyMatch = route.match(/^\/journeys\/([^/]+)$/);
-    if (journeyMatch) {
-      const uid = requireUid();
-      const caseId = journeyMatch[1];
-      if (method === 'GET') return { journey: await getJourney(uid, caseId, lang) };
-      if (method === 'PUT') return { journey: await saveJourney(uid, caseId, body?.steps || [], body?.docs || [], lang) };
-      if (method === 'DELETE') { await deleteJourney(uid, caseId); return { ok: true }; }
+      return askAssistant(question);
     }
 
     throw new ApiError('Not found.', 404);

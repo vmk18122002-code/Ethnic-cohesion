@@ -1,11 +1,10 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  LayoutDashboard, MessageCircleQuestion, BookOpen, Route, Calculator, FileText, Building2, Phone,
-  Baby, CreditCard, Car, ShieldCheck, UserRound, LogOut, ChevronsLeft, ChevronsRight, X,
+  LayoutDashboard, MessageCircleQuestion, BookOpen, Calculator, FileText, Building2, Phone,
+  Baby, CreditCard, Car, ShieldCheck, ChevronsLeft, ChevronsRight, X,
 } from 'lucide-react';
 import { Logo } from './ui.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
 import { useLang } from '../context/LangContext.jsx';
 
 export function useNav() {
@@ -22,7 +21,6 @@ export function useNav() {
       label: t('navPassportGroup'),
       items: [
         { to: '/app/cases', icon: BookOpen, label: t('navGuide') },
-        { to: '/app/journeys', icon: Route, label: t('navJourneys') },
         { to: '/app/fees', icon: Calculator, label: t('navFees') },
         { to: '/app/forms', icon: FileText, label: t('navForms') },
         { to: '/app/offices', icon: Building2, label: t('navOffices') },
@@ -38,23 +36,12 @@ export function useNav() {
         { to: '/app/services/police-clearance', icon: ShieldCheck, label: t('navPolice'), badge: t('soon') },
       ],
     },
-    {
-      label: t('navAccount'),
-      items: [{ to: '/app/profile', icon: UserRound, label: t('navProfile') }],
-    },
   ];
 }
 
-export const initials = (name = '') => name.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('') || 'U';
-
 export default function Sidebar({ collapsed, setCollapsed, mobile, open, setOpen }) {
-  const { user, logout } = useAuth();
-  const { t } = useLang();
-  const navigate = useNavigate();
   const nav = useNav();
   const mini = collapsed && !mobile;
-
-  const signOut = () => { logout(); navigate('/signin'); };
 
   const panel = (
     <motion.aside
@@ -113,22 +100,6 @@ export default function Sidebar({ collapsed, setCollapsed, mobile, open, setOpen
           </div>
         ))}
       </nav>
-
-      <div className="sidebar-foot">
-        <div className="user-chip" style={mini ? { justifyContent: 'center', background: 'transparent', padding: 0 } : undefined}>
-          <div className="avatar">{initials(user?.fullName)}</div>
-          {!mini && (
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ color: '#fff', fontWeight: 600, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis' }}>{user?.fullName}</div>
-              <div style={{ fontSize: 12, color: '#7d869c', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user?.email}</div>
-            </div>
-          )}
-          {!mini && <button className="collapse-btn" onClick={signOut} title={t('signOut')} aria-label={t('signOut')}><LogOut size={15} /></button>}
-        </div>
-        {mini && (
-          <button className="collapse-btn" onClick={signOut} title={t('signOut')} aria-label={t('signOut')} style={{ margin: '10px auto 0' }}><LogOut size={15} /></button>
-        )}
-      </div>
     </motion.aside>
   );
 
