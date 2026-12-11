@@ -11,6 +11,7 @@ import { FeedbackHistory } from './components/Feedback.jsx';
 import { ComingSoon, NotFound } from './pages/Misc.jsx';
 import AdminGate from './pages/admin/AdminGate.jsx';
 import AdminLayout from './pages/admin/AdminLayout.jsx';
+import AdminHome from './pages/admin/AdminHome.jsx';
 import AdminCaseEditor from './pages/admin/AdminCaseEditor.jsx';
 
 export default function App() {
@@ -29,8 +30,9 @@ export default function App() {
         <Route path="feedback" element={<FeedbackHistory />} />
         <Route path="services/:slug" element={<ComingSoon />} />
       </Route>
-      <Route path="/admin" element={<AdminGate><AdminLayout /></AdminGate>}>
-        <Route path="new" element={<AdminCaseEditor />} />
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<AdminGate><AdminHome /></AdminGate>} />
+        <Route path="new" element={<AdminGate><AdminCaseEditor /></AdminGate>} />
         <Route path="case/:id" element={<AdminCaseEditor />} />
       </Route>
       <Route path="*" element={<NotFound />} />

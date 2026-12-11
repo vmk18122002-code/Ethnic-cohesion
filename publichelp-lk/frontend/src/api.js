@@ -43,7 +43,7 @@ export async function api(path, { method = 'GET', body } = {}) {
     if (caseMatch && method === 'GET') {
       const found = await getCase(caseMatch[1]);
       if (!found) throw new ApiError('Case not found.', 404);
-      const { keywords, ...rest } = withSource(localizeCase(found, lang));
+      const { keywords, editPassword, ...rest } = withSource(localizeCase(found, lang));
       return { case: rest };
     }
     if (route === '/passport/fees' && method === 'GET') return feesTable(lang);

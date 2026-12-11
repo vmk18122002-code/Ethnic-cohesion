@@ -22,13 +22,14 @@ export default function AdminGate({ children }) {
     if (input === ADMIN_PASSWORD) {
       sessionStorage.setItem(SESSION_KEY, '1');
       setOk(true);
+      window.dispatchEvent(new Event('phlk-admin-unlock'));
     } else {
       setError(true);
     }
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: 'var(--ink)', padding: 20 }}>
+    <div style={{ minHeight: '50vh', display: 'grid', placeItems: 'center', padding: 20 }}>
       <form onSubmit={submit} className="card card-pad" style={{ width: '100%', maxWidth: 320 }}>
         <div className="row gap-8" style={{ marginBottom: 16 }}>
           <div className="icon-tile"><Lock size={20} /></div>

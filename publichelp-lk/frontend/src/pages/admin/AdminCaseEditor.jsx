@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useOutletContext, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { Plus, Trash2, Save, CheckCircle2, Lock } from 'lucide-react';
 import { sources, categories } from '../../data/passport.js';
 import { getAllCases, getCase, isCustomCase, saveCaseOverride, saveCustomCase, slugify } from '../../lib/caseStore.js';
@@ -7,7 +7,7 @@ import { CASE_PASSWORDS } from './casePasswords.js';
 
 const BLANK = {
   title: '', summary: '', where: '', fee: '', duration: '',
-  number: 1, source: Object.keys(sources)[0], category: [], keywords: [],
+  number: 1, source: Object.keys(sources)[0], category: [], keywords: [], editPassword: '',
   steps: [{ text: '', detail: '', formsLink: false }],
   documents: [{ name: '', note: '' }],
   special: [], notes: [], warnings: [],
@@ -52,7 +52,8 @@ function ListEditor({ label, rows, setRows, fields, addRow, accent = 'var(--blue
 
 export default function AdminCaseEditor() {
   const { id } = useParams();
-  const isNew = id === 'new';
+  const location = useLocation();
+  const isNew = location.pathname === '/admin/new';
   const { reload } = useOutletContext();
   const navigate = useNavigate();
   const [form, setForm] = useState(null);
@@ -60,23 +61,21 @@ export default function AdminCaseEditor() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
-  const casePassword = !isNew ? CASE_PASSWORDS[id] : null;
-  const [unlocked, setUnlocked] = useState(() => !casePassword || sessionStorage.getItem(`phlk_admin_case_ok_${id}`) === '1');
+  const [casePassword, setCasePassword] = useState(null);
+  const [unlocked, setUnlocked] = useState(isNew);
   const [pwInput, setPwInput] = useState('');
   const [pwError, setPwError] = useState(false);
 
   useEffect(() => {
-    setUnlocked(!casePassword || sessionStorage.getItem(`phlk_admin_case_ok_${id}`) === '1');
-    setPwInput('');
-    setPwError(false);
-  }, [id, casePassword]);
-
-  useEffect(() => {
     setSaved(false);
     setError('');
+    setPwInput('');
+    setPwError(false);
     if (isNew) {
       getAllCases().then((all) => setForm({ ...BLANK, number: all.length + 1 }));
       setCustom(true);
+      setCasePassword(null);
+      setUnlocked(true); // creation only needs the master admin password (gated upstream)
       return;
     }
     Promise.all([getCase(id), isCustomCase(id)]).then(([c, isCust]) => {
@@ -84,11 +83,15 @@ export default function AdminCaseEditor() {
       setForm({
         title: c.title, summary: c.summary, where: c.where, fee: c.fee, duration: c.duration,
         number: c.number, source: c.source, category: c.category || [], keywords: c.keywords || [],
+        editPassword: isCust ? (c.editPassword || '') : '',
         steps: c.steps?.length ? c.steps.map((s) => ({ text: s.text || '', detail: s.detail || '', formsLink: !!s.formsLink })) : [{ text: '', detail: '', formsLink: false }],
         documents: c.documents?.length ? c.documents.map((d) => ({ name: d.name || '', note: d.note || '' })) : [{ name: '', note: '' }],
         special: c.special || [], notes: (c.notes || []).map((n) => ({ note: n })), warnings: (c.warnings || []).map((w) => ({ warning: w })),
       });
       setCustom(isCust);
+      const pw = isCust ? (c.editPassword || null) : (CASE_PASSWORDS[id] || null);
+      setCasePassword(pw);
+      setUnlocked(!pw || sessionStorage.getItem(`phlk_admin_case_ok_${id}`) === '1');
     });
   }, [id, isNew]);
 
@@ -150,8 +153,10 @@ export default function AdminCaseEditor() {
         ...(form.warnings.filter((w) => w.warning?.trim()).length ? { warnings: form.warnings.filter((w) => w.warning?.trim()).map((w) => w.warning.trim()) } : {}),
       };
       if (!payload.title) throw new Error('Title is required.');
+      if ((isNew || custom) && form.editPassword.trim()) payload.editPassword = form.editPassword.trim();
 
       if (isNew) {
+        if (!form.editPassword.trim()) throw new Error('Set a password for this new case.');
         const all = await getAllCases();
         let newId = slugify(payload.title);
         if (all.some((c) => c.id === newId)) newId = `${newId}-${Date.now().toString(36)}`;
@@ -205,6 +210,19 @@ export default function AdminCaseEditor() {
             </select>
           </div>
         </div>
+
+        {(isNew || custom) && (
+          <div className="field mt-16" style={{ maxWidth: 320 }}>
+            <label className="small muted">Case password {isNew ? '(required — share this with whoever should edit just this case)' : '(change to rotate access)'}</label>
+            <input
+              type="text"
+              className="input no-icon"
+              placeholder="e.g. courier-2026"
+              value={form.editPassword}
+              onChange={(e) => setField('editPassword', e.target.value)}
+            />
+          </div>
+        )}
 
         <div className="field mt-16">
           <label className="small muted">Summary</label>

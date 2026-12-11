@@ -36,7 +36,8 @@ export function invalidateCaseCache() {
 export async function getAllCases() {
   const { overrides, custom } = await loadCollections();
   const merged = staticCases.map((c) => (overrides.has(c.id) ? { ...c, ...overrides.get(c.id), id: c.id } : c));
-  return [...merged, ...custom.values()];
+  const customCases = [...custom.entries()].map(([id, data]) => ({ ...data, id }));
+  return [...merged, ...customCases];
 }
 
 export async function getCase(id) {
