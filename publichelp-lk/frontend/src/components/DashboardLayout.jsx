@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate, useOutlet } from 'react-router-dom';
-import { Menu, Search, Phone } from 'lucide-react';
+import { Link, useLocation, useNavigate, useOutlet } from 'react-router-dom';
+import { Menu, Search, Phone, ShieldCheck } from 'lucide-react';
 import Sidebar, { useNav } from './Sidebar.jsx';
 import { HelpFab, LangSwitch } from './ui.jsx';
 import { useLang } from '../context/LangContext.jsx';
@@ -62,6 +62,7 @@ export default function DashboardLayout() {
           </form>
           <div className="row" style={{ marginLeft: mobile ? 'auto' : 0 }}>
             <span className="hide-sm"><LangSwitch light id="top-lang" /></span>
+            <Link to="/admin" className="btn btn-ghost btn-sm hide-sm" title="Admin"><ShieldCheck size={14} /> Admin</Link>
             <a href="tel:1962" className="btn btn-dark btn-sm hide-sm" title={t('notClear')}><Phone size={14} /> 1962</a>
           </div>
         </header>

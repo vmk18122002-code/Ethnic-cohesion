@@ -1,7 +1,8 @@
-import { cases, categories, contacts, forms, gaps, offices, sources, LAST_CHECKED, SITE_LAST_UPDATE } from './data/passport.js';
+import { categories, contacts, forms, gaps, offices, sources, LAST_CHECKED, SITE_LAST_UPDATE } from './data/passport.js';
 import { calculateFees, feesTable } from './lib/fees.js';
 import { askAssistant } from './lib/assistant.js';
 import { localizeCase, localizeCategories, localizeForms, localizeOffices, localizeContacts, localizeGaps } from './lib/localize.js';
+import { getAllCases, getCase } from './lib/caseStore.js';
 
 export class ApiError extends Error {
   constructor(message, status, fields) {
@@ -25,10 +26,12 @@ export async function api(path, { method = 'GET', body } = {}) {
     const lang = query.lang || body?.lang || 'en';
 
     if (route === '/passport/meta' && method === 'GET') {
-      return { lastChecked: LAST_CHECKED, siteLastUpdate: SITE_LAST_UPDATE, sources, gaps: localizeGaps(gaps, lang), categories: localizeCategories(categories, lang), totalCases: cases.length };
+      const allCases = await getAllCases();
+      return { lastChecked: LAST_CHECKED, siteLastUpdate: SITE_LAST_UPDATE, sources, gaps: localizeGaps(gaps, lang), categories: localizeCategories(categories, lang), totalCases: allCases.length };
     }
     if (route === '/passport/cases' && method === 'GET') {
-      let list = cases.map((c) => localizeCase(c, lang));
+      const allCases = await getAllCases();
+      let list = allCases.map((c) => localizeCase(c, lang));
       if (query.category) list = list.filter((c) => c.category.includes(query.category));
       if (query.q) {
         const needle = query.q.toLowerCase();
@@ -38,7 +41,7 @@ export async function api(path, { method = 'GET', body } = {}) {
     }
     const caseMatch = route.match(/^\/passport\/cases\/([^/]+)$/);
     if (caseMatch && method === 'GET') {
-      const found = cases.find((c) => c.id === caseMatch[1]);
+      const found = await getCase(caseMatch[1]);
       if (!found) throw new ApiError('Case not found.', 404);
       const { keywords, ...rest } = withSource(localizeCase(found, lang));
       return { case: rest };

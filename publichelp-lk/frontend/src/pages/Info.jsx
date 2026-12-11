@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { FileText, Download, ExternalLink, Building2, MapPin, Clock, AlertTriangle, Fingerprint, Phone, Mail, Printer, PhoneCall } from 'lucide-react';
 import { api } from '../api.js';
 import { Loader, Page, fadeUp, stagger, formatDate } from '../components/ui.jsx';
+import FeedbackWidget from '../components/Feedback.jsx';
 import { useLang } from '../context/LangContext.jsx';
 
 function useData(path, lang) {
@@ -121,6 +122,9 @@ export function Contacts() {
       <p className="muted small mt-24">
         {t('contactsOverseasNote')} <a className="link" href="https://mfa.gov.lk/sri-lanka-missions" target="_blank" rel="noreferrer">{t('footerMissions')}</a>. {t('source')}: {data.source.label} · {t('lastChecked')} {formatDate(data.lastChecked)}
       </p>
+      <div className="card card-pad mt-24" style={{ maxWidth: 360 }}>
+        <FeedbackWidget context="contacts" />
+      </div>
     </Page>
   );
 }

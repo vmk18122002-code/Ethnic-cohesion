@@ -81,6 +81,10 @@ p { margin: 0; }
 .btn-ghost-dark { background: rgba(255, 255, 255, 0.06); color: #fff; border-color: var(--line-dark); }
 .btn-ghost-dark:hover { background: rgba(255, 255, 255, 0.12); }
 .btn-white { background: #fff; color: var(--ink); }
+.btn-feedback { background: var(--blue-50); color: var(--blue-700); border-color: var(--blue-100); }
+.btn-feedback:hover { background: var(--blue-100); border-color: var(--blue-200); }
+.btn-report { background: var(--warn-bg); color: #9a3412; border-color: #fed7aa; }
+.btn-report:hover { background: #fdecd1; border-color: #fcd9a8; }
 .btn-lg { padding: 15px 26px; font-size: 16px; border-radius: 14px; }
 .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 10px; }
 .btn-block { width: 100%; }
@@ -338,6 +342,32 @@ p { margin: 0; }
 select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235b6478' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
 .link { color: var(--blue-600); font-weight: 600; }
 .link:hover { text-decoration: underline; }
+
+/* ---------- Feedback widget ---------- */
+.feedback-overlay { position: fixed; inset: 0; background: rgba(7, 8, 12, 0.6); backdrop-filter: blur(4px); z-index: 70; display: grid; place-items: center; padding: 20px; }
+.feedback-modal {
+  position: relative; display: flex; align-items: stretch; width: 100%; max-width: 640px; padding: 0;
+  max-height: 85vh; overflow: hidden;
+  border: 1px solid var(--blue-100);
+  box-shadow: 0 24px 60px rgba(7, 8, 12, 0.22), 0 0 0 1px rgba(37, 99, 235, 0.06);
+}
+.feedback-modal-side {
+  width: 180px; flex-shrink: 0; display: grid; place-items: center;
+  background: linear-gradient(160deg, var(--blue-500), var(--blue-800));
+  color: #fff;
+}
+.feedback-modal-side.warn { background: linear-gradient(160deg, #fbbf24, #9a3412); }
+.feedback-modal-main { flex: 1; min-width: 0; padding: 32px; overflow-y: auto; }
+.feedback-close { position: absolute; top: 14px; right: 14px; }
+@media (max-width: 560px) { .feedback-modal-side { display: none; } }
+.feedback-entry { display: flex; gap: 14px; align-items: flex-start; }
+.feedback-avatar {
+  display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px;
+  font-weight: 700; font-size: 15px; background: var(--blue-50); color: var(--blue-600);
+}
+.feedback-avatar.warn { background: var(--warn-bg); color: var(--warn); }
+.feedback-avatar.muted { background: #f1f3f8; color: var(--muted); }
+.feedback-message { font-size: 15.5px; line-height: 1.55; color: var(--ink); }
 
 /* ---------- Dashboard layout ---------- */
 .app-shell { display: flex; min-height: 100vh; }

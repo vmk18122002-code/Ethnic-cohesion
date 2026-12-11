@@ -1,0 +1,64 @@
+import { collection, doc, getDocs, setDoc } from 'firebase/firestore';
+import { db } from '../firebase.js';
+import { cases as staticCases } from '../data/passport.js';
+
+// Lets the admin dashboard edit existing passport cases or add new ones
+// without touching the static data/passport.js file. `caseOverrides/{id}`
+// replaces a static case's editable fields; `customCases/{id}` are brand-new
+// cases added entirely from the dashboard. Both are merged over the static
+// list at read time, so every page that already calls getAllCases()/getCase()
+// picks up admin edits automatically. Sinhala/Tamil translations are keyed by
+// case id (see localize.js) so they keep working for overridden cases and
+// simply fall back to English for brand-new ones until someone adds a
+// translation — same known gap as the rest of the site's i18n content.
+const OVERRIDES = 'caseOverrides';
+const CUSTOM = 'customCases';
+
+let cache = null;
+
+async function loadCollections() {
+  if (cache) return cache;
+  const [overrideSnap, customSnap] = await Promise.all([
+    getDocs(collection(db, OVERRIDES)).catch(() => ({ docs: [] })),
+    getDocs(collection(db, CUSTOM)).catch(() => ({ docs: [] })),
+  ]);
+  cache = {
+    overrides: new Map(overrideSnap.docs.map((d) => [d.id, d.data()])),
+    custom: new Map(customSnap.docs.map((d) => [d.id, d.data()])),
+  };
+  return cache;
+}
+
+export function invalidateCaseCache() {
+  cache = null;
+}
+
+export async function getAllCases() {
+  const { overrides, custom } = await loadCollections();
+  const merged = staticCases.map((c) => (overrides.has(c.id) ? { ...c, ...overrides.get(c.id), id: c.id } : c));
+  return [...merged, ...custom.values()];
+}
+
+export async function getCase(id) {
+  const all = await getAllCases();
+  return all.find((c) => c.id === id) || null;
+}
+
+export async function isCustomCase(id) {
+  const { custom } = await loadCollections();
+  return custom.has(id);
+}
+
+export async function saveCaseOverride(id, data) {
+  await setDoc(doc(db, OVERRIDES, id), data);
+  invalidateCaseCache();
+}
+
+export async function saveCustomCase(id, data) {
+  await setDoc(doc(db, CUSTOM, id), data);
+  invalidateCaseCache();
+}
+
+export function slugify(title) {
+  return title.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'case';
+}

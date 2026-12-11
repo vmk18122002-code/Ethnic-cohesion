@@ -112,6 +112,28 @@ const STRINGS = {
 
     // Passport illustration chips
     artFormReady: 'Form K 35 A ready', artSourceChecked: 'Official source · checked', artStep: 'Step 4 of 10',
+
+    // Feedback widget
+    feedbackBtn: 'Send feedback', feedbackTitle: 'How can we improve this?',
+    feedbackSubtitle: 'Tell us what was confusing, wrong, or missing. We read every message.',
+    feedbackNamePlaceholder: 'Your name (optional)',
+    feedbackCat_helped: 'Steps helped', feedbackCat_wrong: 'Something was wrong', feedbackCat_other: 'Other',
+    feedbackAnonymous: 'Anonymous',
+    feedbackLabelName: 'Name', feedbackLabelCase: 'Case', feedbackLabelComment: 'Comment', feedbackLabelType: 'Type',
+    reportIssueBtn: 'Something wrong with a step?', reportIssueTitle: 'Report a problem with this guide',
+    reportIssueSubtitle: "Tell us which step is wrong or outdated. We'll get an email right away.",
+    reportIssueCaseLabel: 'Which case is this about?',
+    reportIssueNamePlaceholder: 'Your name',
+    reportIssueEmailPlaceholder: 'Your email (so we can reply)',
+    reportIssueProofLabel: 'Proof', reportIssueProofPlaceholder: 'e.g. "Receipt shows LKR 6,000" or a link to a document/photo',
+    reportIssuePlaceholder: 'e.g. Step 3 says the fee is LKR 5,000 but the counter charged LKR 6,000…',
+    reportIssueSubmit: 'Send report', reportIssueError: "Couldn't send — please try again or call 1962.",
+    reportIssueThanksTitle: 'Report sent', reportIssueThanksBody: "Thanks — we've been emailed and will check this step.",
+    feedbackPlaceholder: 'e.g. Step 6 was unclear about which counter to go to…',
+    feedbackSubmit: 'Send feedback', feedbackSending: 'Sending…',
+    feedbackThanksTitle: 'Thank you', feedbackThanksBody: 'Your feedback has been recorded and helps us improve this guide.',
+    feedbackNavLabel: 'Feedback', feedbackListTitle: 'Recent feedback from everyone', feedbackListEmpty: 'No feedback yet — be the first.',
+    close: 'Close',
   },
 
   si: {
@@ -210,6 +232,27 @@ const STRINGS = {
     goToGuide: 'ගමන් බලපත්‍ර මාර්ගෝපදේශයට යන්න', notFoundTitle: 'මෙම පිටුව නොපවතී.', backHome: 'මුල් පිටුවට',
 
     artFormReady: 'K 35 A පෝරමය සූදානම්', artSourceChecked: 'නිල මූලාශ්‍රය · පරීක්ෂා කළා', artStep: 'පියවර 4/10',
+
+    feedbackBtn: 'ප්‍රතිචාර එවන්න', feedbackTitle: 'මෙය වඩාත් හොඳ කළ හැක්කේ කෙසේද?',
+    feedbackSubtitle: 'අපැහැදිලි, වැරදි හෝ අතුරුදහන් වූ දේ අපට කියන්න. අපි සෑම පණිවිඩයක්ම කියවමු.',
+    feedbackNamePlaceholder: 'ඔබේ නම (අත්‍යවශ්‍ය නොවේ)',
+    feedbackCat_helped: 'පියවර උපකාරී විය', feedbackCat_wrong: 'යමක් වැරදි විය', feedbackCat_other: 'වෙනත්',
+    feedbackAnonymous: 'නිර්නාමික',
+    feedbackLabelName: 'නම', feedbackLabelCase: 'අවස්ථාව', feedbackLabelComment: 'අදහස', feedbackLabelType: 'වර්ගය',
+    reportIssueBtn: 'පියවරක වැරැද්දක් තිබේද?', reportIssueTitle: 'මෙම මාර්ගෝපදේශයේ ගැටලුවක් වාර්තා කරන්න',
+    reportIssueSubtitle: 'වැරදි හෝ පැරණි වූ පියවර කුමක්දැයි අපට කියන්න. අපට ක්ෂණිකව විද්‍යුත් තැපෑලක් ලැබෙනු ඇත.',
+    reportIssueCaseLabel: 'මෙය කුමන අවස්ථාව ගැනද?',
+    reportIssueNamePlaceholder: 'ඔබේ නම',
+    reportIssueEmailPlaceholder: 'ඔබේ විද්‍යුත් තැපෑල (පිළිතුරු දීමට)',
+    reportIssueProofLabel: 'සාක්ෂි', reportIssueProofPlaceholder: 'උදා: "රිසිට්පතේ LKR 6,000 පෙන්වයි" හෝ ලේඛනයක්/ඡායාරූපයක් වෙත සබැඳියක්',
+    reportIssuePlaceholder: 'උදා: පියවර 3 LKR 5,000 ගාස්තුව යැයි කියයි, නමුත් කවුන්ටරයේ LKR 6,000 අය කළා…',
+    reportIssueSubmit: 'වාර්තාව එවන්න', reportIssueError: 'යැවීමට නොහැකි විය — නැවත උත්සාහ කරන්න හෝ 1962 අමතන්න.',
+    reportIssueThanksTitle: 'වාර්තාව එවන ලදී', reportIssueThanksBody: 'ස්තූතියි — අපට විද්‍යුත් තැපෑලෙන් දැනුම් දී ඇත, අපි මෙම පියවර පරීක්ෂා කරන්නෙමු.',
+    feedbackPlaceholder: 'උදා: 6 වන පියවරේ කවුන්ටරය කුමක්ද යන්න අපැහැදිලි විය…',
+    feedbackSubmit: 'ප්‍රතිචාර එවන්න', feedbackSending: 'එවමින්…',
+    feedbackThanksTitle: 'ස්තූතියි', feedbackThanksBody: 'ඔබේ ප්‍රතිචාරය ලේඛනගත කර ඇත, එය මෙම මාර්ගෝපදේශය වැඩිදියුණු කිරීමට උපකාරී වේ.',
+    feedbackNavLabel: 'ප්‍රතිචාර', feedbackListTitle: 'සැමගේ මෑත ප්‍රතිචාර', feedbackListEmpty: 'තවම ප්‍රතිචාර නැත — පළමුවැන්නා වන්න.',
+    close: 'වසන්න',
   },
 
   ta: {
@@ -308,6 +351,27 @@ const STRINGS = {
     goToGuide: 'கடவுச்சீட்டு வழிகாட்டிக்குச் செல்லவும்', notFoundTitle: 'இந்தப் பக்கம் இல்லை.', backHome: 'முகப்புக்குத் திரும்பு',
 
     artFormReady: 'K 35 A படிவம் தயார்', artSourceChecked: 'அதிகாரபூர்வ மூலம் · சரிபார்க்கப்பட்டது', artStep: 'படி 4/10',
+
+    feedbackBtn: 'கருத்து அனுப்பவும்', feedbackTitle: 'இதை எப்படி மேம்படுத்தலாம்?',
+    feedbackSubtitle: 'குழப்பமாக, தவறாக அல்லது விடுபட்டதாக இருந்ததை எங்களுக்குக் கூறுங்கள். நாங்கள் ஒவ்வொரு செய்தியையும் படிக்கிறோம்.',
+    feedbackNamePlaceholder: 'உங்கள் பெயர் (விருப்பத்தேர்வு)',
+    feedbackCat_helped: 'படிகள் உதவின', feedbackCat_wrong: 'ஏதோ தவறாக இருந்தது', feedbackCat_other: 'மற்றவை',
+    feedbackAnonymous: 'அநாமதேயர்',
+    feedbackLabelName: 'பெயர்', feedbackLabelCase: 'வழக்கு', feedbackLabelComment: 'கருத்து', feedbackLabelType: 'வகை',
+    reportIssueBtn: 'படியில் ஏதாவது தவறா?', reportIssueTitle: 'இந்த வழிகாட்டியில் உள்ள சிக்கலைப் புகாரளிக்கவும்',
+    reportIssueSubtitle: 'எந்தப் படி தவறாக அல்லது காலாவதியாக உள்ளது என்று எங்களுக்குக் கூறுங்கள். உடனே எங்களுக்கு மின்னஞ்சல் வரும்.',
+    reportIssueCaseLabel: 'இது எந்த வழக்கு பற்றியது?',
+    reportIssueNamePlaceholder: 'உங்கள் பெயர்',
+    reportIssueEmailPlaceholder: 'உங்கள் மின்னஞ்சல் (பதிலளிக்க)',
+    reportIssueProofLabel: 'ஆதாரம்', reportIssueProofPlaceholder: 'உ.தா: "ரசீது LKR 6,000 காட்டுகிறது" அல்லது ஆவணம்/புகைப்படத்திற்கான இணைப்பு',
+    reportIssuePlaceholder: 'உ.தா: படி 3 கட்டணம் LKR 5,000 எனக் கூறுகிறது, ஆனால் கவுண்டரில் LKR 6,000 வசூலித்தனர்…',
+    reportIssueSubmit: 'புகாரை அனுப்பவும்', reportIssueError: 'அனுப்ப முடியவில்லை — மீண்டும் முயற்சிக்கவும் அல்லது 1962 ஐ அழைக்கவும்.',
+    reportIssueThanksTitle: 'புகார் அனுப்பப்பட்டது', reportIssueThanksBody: 'நன்றி — எங்களுக்கு மின்னஞ்சல் அனுப்பப்பட்டது, இந்தப் படியை நாங்கள் சரிபார்ப்போம்.',
+    feedbackPlaceholder: 'உ.தா: படி 6 இல் எந்த கவுண்டருக்குச் செல்ல வேண்டும் என்பது தெளிவாக இல்லை…',
+    feedbackSubmit: 'கருத்து அனுப்பவும்', feedbackSending: 'அனுப்புகிறது…',
+    feedbackThanksTitle: 'நன்றி', feedbackThanksBody: 'உங்கள் கருத்து பதிவு செய்யப்பட்டுள்ளது, இது இந்த வழிகாட்டியை மேம்படுத்த உதவுகிறது.',
+    feedbackNavLabel: 'பின்னூட்டம்', feedbackListTitle: 'அனைவரின் சமீபத்திய கருத்துகள்', feedbackListEmpty: 'இன்னும் கருத்து இல்லை — முதலில் இருங்கள்.',
+    close: 'மூடு',
   },
 };
 

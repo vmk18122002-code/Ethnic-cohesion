@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, Check, AlertTriangle, Info, ChevronDown, PhoneCall, RotateCcw, FileText, ArrowRight } from 'lucide-react';
 import { api } from '../api.js';
 import { Loader, Page, ProgressRing, SourceBox } from '../components/ui.jsx';
+import FeedbackWidget from '../components/Feedback.jsx';
+import ReportIssue from '../components/ReportIssue.jsx';
 import { useLang } from '../context/LangContext.jsx';
 
 export default function CaseDetail() {
@@ -85,6 +87,10 @@ export default function CaseDetail() {
                   </div>
                 </motion.div>
               ))}
+            </div>
+            <div className="row wrap gap-8 mt-24" style={{ borderTop: '1px solid var(--line)', paddingTop: 20 }}>
+              <FeedbackWidget context={`case:${data.id}`} caseTitle={data.title} />
+              <ReportIssue caseTitle={data.title} caseId={data.id} />
             </div>
           </section>
 

@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   LayoutDashboard, MessageCircleQuestion, BookOpen, Calculator, FileText, Building2, Phone,
-  Baby, CreditCard, Car, ShieldCheck, ChevronsLeft, ChevronsRight, X,
+  Baby, CreditCard, Car, ShieldCheck, ChevronsLeft, ChevronsRight, X, MessageSquarePlus,
 } from 'lucide-react';
 import { Logo } from './ui.jsx';
 import { useLang } from '../context/LangContext.jsx';
@@ -25,6 +25,7 @@ export function useNav() {
         { to: '/app/forms', icon: FileText, label: t('navForms') },
         { to: '/app/offices', icon: Building2, label: t('navOffices') },
         { to: '/app/contacts', icon: Phone, label: t('navContacts') },
+        { to: '/app/feedback', icon: MessageSquarePlus, label: t('feedbackNavLabel') },
       ],
     },
     {

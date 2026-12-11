@@ -7,7 +7,11 @@ import Cases from './pages/Cases.jsx';
 import CaseDetail from './pages/CaseDetail.jsx';
 import Fees from './pages/Fees.jsx';
 import { Forms, Offices, Contacts } from './pages/Info.jsx';
+import { FeedbackHistory } from './components/Feedback.jsx';
 import { ComingSoon, NotFound } from './pages/Misc.jsx';
+import AdminGate from './pages/admin/AdminGate.jsx';
+import AdminLayout from './pages/admin/AdminLayout.jsx';
+import AdminCaseEditor from './pages/admin/AdminCaseEditor.jsx';
 
 export default function App() {
   return (
@@ -22,7 +26,12 @@ export default function App() {
         <Route path="forms" element={<Forms />} />
         <Route path="offices" element={<Offices />} />
         <Route path="contacts" element={<Contacts />} />
+        <Route path="feedback" element={<FeedbackHistory />} />
         <Route path="services/:slug" element={<ComingSoon />} />
+      </Route>
+      <Route path="/admin" element={<AdminGate><AdminLayout /></AdminGate>}>
+        <Route path="new" element={<AdminCaseEditor />} />
+        <Route path="case/:id" element={<AdminCaseEditor />} />
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>

@@ -8,5 +8,25 @@ service cloud.firestore {
       allow create: if true;
       allow read, update, delete: if false;
     }
+
+    // Anonymous/best-effort user feedback log. Unlike `questions`, this is
+    // publicly readable on purpose: the in-app "Feedback" panel lists what
+    // everyone has submitted (no login/admin area exists to gate it behind).
+    match /feedback/{id} {
+      allow create, read: if true;
+      allow update, delete: if false;
+    }
+
+    // Admin-edited passport case content. Publicly readable (every visitor's
+    // case pages read this), writable by anyone — the admin dashboard is
+    // gated by a client-side password only (no Firebase Auth on this
+    // project), so this is not a real server-side security boundary, just
+    // consistent with that same tradeoff.
+    match /caseOverrides/{id} {
+      allow read, write: if true;
+    }
+    match /customCases/{id} {
+      allow read, write: if true;
+    }
   }
 }

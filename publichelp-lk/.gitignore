@@ -1,9 +1,2 @@
-node_modules/
-dist/
-.env
-*.db
-*.db-shm
-*.db-wal
-.firebase/
-firebase-debug.log
-firestore-debug.log
+PublicHelp-LK-Credentials.pdf
+credentials-handover.html
