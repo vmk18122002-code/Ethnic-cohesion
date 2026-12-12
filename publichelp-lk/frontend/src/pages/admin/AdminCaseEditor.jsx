@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { Plus, Trash2, Save, CheckCircle2, Lock } from 'lucide-react';
 import { sources, categories } from '../../data/passport.js';
-import { getAllCases, getCase, isCustomCase, saveCaseOverride, saveCustomCase, slugify } from '../../lib/caseStore.js';
+import { deleteCase, getAllCases, getCase, isCustomCase, saveCaseOverride, saveCustomCase, slugify } from '../../lib/caseStore.js';
 import { CASE_PASSWORDS } from './casePasswords.js';
 
 const BLANK = {
@@ -61,6 +61,8 @@ export default function AdminCaseEditor() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [casePassword, setCasePassword] = useState(null);
   const [unlocked, setUnlocked] = useState(isNew);
   const [pwInput, setPwInput] = useState('');
@@ -71,6 +73,7 @@ export default function AdminCaseEditor() {
     setError('');
     setPwInput('');
     setPwError(false);
+    setConfirmDelete(false);
     if (isNew) {
       getAllCases().then((all) => setForm({ ...BLANK, number: all.length + 1 }));
       setCustom(true);
@@ -179,6 +182,19 @@ export default function AdminCaseEditor() {
     }
   };
 
+  const remove = async () => {
+    setDeleting(true);
+    setError('');
+    try {
+      await deleteCase(id, custom);
+      await reload();
+      navigate('/admin');
+    } catch (err) {
+      setError(err.message || 'Could not delete.');
+      setDeleting(false);
+    }
+  };
+
   return (
     <form onSubmit={save}>
       <div
@@ -191,8 +207,33 @@ export default function AdminCaseEditor() {
         }}
       >
         <h2 style={{ fontSize: 20, color: '#fff' }}>{isNew ? 'New case' : form.title || '(untitled)'}</h2>
-        <button className="btn btn-white" disabled={saving}><Save size={15} /> {saving ? 'Saving…' : 'Save'}</button>
+        <div className="row gap-8">
+          {!isNew && (
+            <button type="button" className="btn btn-ghost" style={{ color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }} onClick={() => setConfirmDelete(true)}>
+              <Trash2 size={15} /> Delete case
+            </button>
+          )}
+          <button className="btn btn-white" disabled={saving}><Save size={15} /> {saving ? 'Saving…' : 'Save'}</button>
+        </div>
       </div>
+
+      {confirmDelete && (
+        <div className="alert alert-error mt-16" style={{ display: 'grid', gap: 10 }}>
+          <b>Delete "{form.title || '(untitled)'}" completely?</b>
+          <span className="small">
+            {custom
+              ? 'This permanently removes the case — it cannot be undone.'
+              : 'This hides the case everywhere on the site. It can be restored later from the admin home page.'}
+          </span>
+          <div className="row gap-8">
+            <button type="button" className="btn btn-sm" style={{ background: 'var(--danger)', color: '#fff' }} disabled={deleting} onClick={remove}>
+              {deleting ? 'Deleting…' : 'Yes, delete it'}
+            </button>
+            <button type="button" className="btn btn-ghost btn-sm" disabled={deleting} onClick={() => setConfirmDelete(false)}>Cancel</button>
+          </div>
+        </div>
+      )}
+
       {saved && <div className="alert alert-info mt-16 row gap-8"><CheckCircle2 size={16} /> Saved.</div>}
       {error && <div className="alert alert-error mt-16">{error}</div>}
 

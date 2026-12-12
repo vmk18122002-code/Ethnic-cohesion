@@ -28,5 +28,13 @@ service cloud.firestore {
     match /customCases/{id} {
       allow read, write: if true;
     }
+
+    // Tombstones for "deleted" static passport cases — a static case can't be
+    // removed from the bundled data/passport.js at runtime, so deleting one
+    // just writes a doc here (filtered out of every read); same no-auth
+    // tradeoff as caseOverrides/customCases above.
+    match /deletedCases/{id} {
+      allow read, write: if true;
+    }
   }
 }

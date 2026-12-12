@@ -1,4 +1,4 @@
-import { collection, doc, getDocs, setDoc } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDocs, setDoc } from 'firebase/firestore';
 import { db } from '../firebase.js';
 import { cases as staticCases } from '../data/passport.js';
 
@@ -11,20 +11,29 @@ import { cases as staticCases } from '../data/passport.js';
 // case id (see localize.js) so they keep working for overridden cases and
 // simply fall back to English for brand-new ones until someone adds a
 // translation — same known gap as the rest of the site's i18n content.
+//
+// A static case can't actually be removed from data/passport.js at runtime,
+// so deleting one writes a tombstone to `deletedCases/{id}` instead (filtered
+// out of every read) — "Restore" on the admin home page just removes that
+// tombstone. A custom case has no static backing, so deleting it really
+// deletes the `customCases/{id}` doc.
 const OVERRIDES = 'caseOverrides';
 const CUSTOM = 'customCases';
+const DELETED = 'deletedCases';
 
 let cache = null;
 
 async function loadCollections() {
   if (cache) return cache;
-  const [overrideSnap, customSnap] = await Promise.all([
+  const [overrideSnap, customSnap, deletedSnap] = await Promise.all([
     getDocs(collection(db, OVERRIDES)).catch(() => ({ docs: [] })),
     getDocs(collection(db, CUSTOM)).catch(() => ({ docs: [] })),
+    getDocs(collection(db, DELETED)).catch(() => ({ docs: [] })),
   ]);
   cache = {
     overrides: new Map(overrideSnap.docs.map((d) => [d.id, d.data()])),
     custom: new Map(customSnap.docs.map((d) => [d.id, d.data()])),
+    deleted: new Set(deletedSnap.docs.map((d) => d.id)),
   };
   return cache;
 }
@@ -34,10 +43,31 @@ export function invalidateCaseCache() {
 }
 
 export async function getAllCases() {
-  const { overrides, custom } = await loadCollections();
-  const merged = staticCases.map((c) => (overrides.has(c.id) ? { ...c, ...overrides.get(c.id), id: c.id } : c));
-  const customCases = [...custom.entries()].map(([id, data]) => ({ ...data, id }));
+  const { overrides, custom, deleted } = await loadCollections();
+  const merged = staticCases
+    .filter((c) => !deleted.has(c.id))
+    .map((c) => (overrides.has(c.id) ? { ...c, ...overrides.get(c.id), id: c.id } : c));
+  const customCases = [...custom.entries()].filter(([id]) => !deleted.has(id)).map(([id, data]) => ({ ...data, id }));
   return [...merged, ...customCases];
+}
+
+export async function getDeletedStaticCases() {
+  const { deleted } = await loadCollections();
+  return staticCases.filter((c) => deleted.has(c.id));
+}
+
+export async function deleteCase(id, isCustom) {
+  if (isCustom) {
+    await deleteDoc(doc(db, CUSTOM, id));
+  } else {
+    await setDoc(doc(db, DELETED, id), { deletedAt: Date.now() });
+  }
+  invalidateCaseCache();
+}
+
+export async function restoreCase(id) {
+  await deleteDoc(doc(db, DELETED, id));
+  invalidateCaseCache();
 }
 
 export async function getCase(id) {
