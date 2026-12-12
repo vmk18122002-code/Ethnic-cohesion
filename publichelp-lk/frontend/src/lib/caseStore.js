@@ -20,6 +20,7 @@ import { cases as staticCases } from '../data/passport.js';
 const OVERRIDES = 'caseOverrides';
 const CUSTOM = 'customCases';
 const DELETED = 'deletedCases';
+const PENDING = 'pendingCases';
 
 let cache = null;
 
@@ -92,4 +93,32 @@ export async function saveCustomCase(id, data) {
 
 export function slugify(title) {
   return title.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'case';
+}
+
+// Cases submitted via the public "submit a new case" flow (new-case password,
+// not the master admin password) land here instead of `customCases`, so they
+// never show on the public site until an admin reviews and posts them.
+export async function getPendingCases() {
+  const snap = await getDocs(collection(db, PENDING)).catch(() => ({ docs: [] }));
+  return snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+}
+
+export async function getPendingCase(id) {
+  const all = await getPendingCases();
+  return all.find((c) => c.id === id) || null;
+}
+
+export async function savePendingCase(id, data) {
+  await setDoc(doc(db, PENDING, id), data);
+}
+
+// Admin approves a submission: it becomes a real live case, the pending doc goes away.
+export async function promotePendingCase(id, data) {
+  await setDoc(doc(db, CUSTOM, id), data);
+  await deleteDoc(doc(db, PENDING, id));
+  invalidateCaseCache();
+}
+
+export async function discardPendingCase(id) {
+  await deleteDoc(doc(db, PENDING, id));
 }

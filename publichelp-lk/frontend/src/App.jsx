@@ -32,8 +32,9 @@ export default function App() {
       </Route>
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<AdminGate><AdminHome /></AdminGate>} />
-        <Route path="new" element={<AdminGate><AdminCaseEditor /></AdminGate>} />
+        <Route path="new" element={<AdminCaseEditor />} />
         <Route path="case/:id" element={<AdminCaseEditor />} />
+        <Route path="pending/:id" element={<AdminGate><AdminCaseEditor reviewMode /></AdminGate>} />
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>

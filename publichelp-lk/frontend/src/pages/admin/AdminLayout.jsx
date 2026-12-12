@@ -1,10 +1,10 @@
 import { useEffect, useState, useCallback } from 'react';
-import { NavLink, Outlet, useNavigate, useParams } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Plus, LogOut, ArrowLeft, LayoutGrid, Sparkles, Lock, Menu, X } from 'lucide-react';
+import { Plus, LogOut, ArrowLeft, LayoutGrid, Sparkles, Lock, Inbox, Menu, X } from 'lucide-react';
 import { Logo } from '../../components/ui.jsx';
 import { useIsMobile } from '../../lib/useIsMobile.js';
-import { getAllCases, getCase, isCustomCase } from '../../lib/caseStore.js';
+import { getAllCases, getCase, getPendingCases, isCustomCase } from '../../lib/caseStore.js';
 
 // A distinct accent set from the user-facing site's blue-only palette, so
 // the admin dashboard reads as its own colorful "workspace" rather than a
@@ -33,11 +33,13 @@ function Avatar({ title, index }) {
 
 export default function AdminLayout() {
   const { id } = useParams();
+  const location = useLocation();
   const mobile = useIsMobile();
   const [open, setOpen] = useState(false);
   const [hasMaster, setHasMaster] = useState(() => sessionStorage.getItem('phlk_admin_ok') === '1');
   const [cases, setCases] = useState(null);
   const [customCount, setCustomCount] = useState(0);
+  const [pendingCases, setPendingCases] = useState([]);
   const [singleCase, setSingleCase] = useState(null);
   const navigate = useNavigate();
 
@@ -56,6 +58,7 @@ export default function AdminLayout() {
         const flags = await Promise.all(all.map((c) => isCustomCase(c.id)));
         setCustomCount(flags.filter(Boolean).length);
       });
+      getPendingCases().then(setPendingCases);
     } else if (id && id !== 'new') {
       getCase(id).then(setSingleCase);
     }
@@ -108,7 +111,27 @@ export default function AdminLayout() {
               </NavLink>
             ))}
           </div>
+          {pendingCases.length > 0 && (
+            <>
+              <div className="side-label">New case submissions ({pendingCases.length})</div>
+              <div className="sidebar-scroll">
+                {pendingCases.map((c, i) => (
+                  <NavLink key={c.id} to={`/admin/pending/${c.id}`} onClick={() => mobile && setOpen(false)} className={({ isActive }) => `side-link ${isActive ? 'active' : ''}`}>
+                    {({ isActive }) => (
+                      <>
+                        {isActive && <span className="active-bg" />}
+                        <Inbox size={19} />
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.title || '(untitled)'}</span>
+                      </>
+                    )}
+                  </NavLink>
+                ))}
+              </div>
+            </>
+          )}
         </>
+      ) : location.pathname === '/admin/new' ? (
+        <div className="row gap-8 muted small" style={{ padding: '0 14px' }}><Lock size={14} /> Enter the new-case password to submit a case for review.</div>
       ) : id && id !== 'new' ? (
         <>
           <div className="side-label">Your access</div>

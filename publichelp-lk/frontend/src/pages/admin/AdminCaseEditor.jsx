@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
+import { useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import emailjs from '@emailjs/browser';
 import { Plus, Trash2, Save, CheckCircle2, Lock } from 'lucide-react';
 import { sources, categories } from '../../data/passport.js';
-import { deleteCase, getAllCases, getCase, isCustomCase, saveCaseOverride, saveCustomCase, slugify } from '../../lib/caseStore.js';
-import { CASE_PASSWORDS } from './casePasswords.js';
-import { ADMIN_PASSWORD } from './AdminGate.jsx';
+import {
+  deleteCase, discardPendingCase, getAllCases, getCase, getPendingCase, getPendingCases,
+  isCustomCase, promotePendingCase, saveCaseOverride, saveCustomCase, savePendingCase, slugify,
+} from '../../lib/caseStore.js';
+import { CASE_PASSWORDS, NEW_CASE_PASSWORD } from './casePasswords.js';
 import { PasswordInput } from '../../components/ui.jsx';
 import { EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY } from '../../lib/emailjs.js';
 
-const NEW_CASE_SESSION_KEY = 'phlk_admin_new_case_ok';
+const SUBMIT_SESSION_KEY = 'phlk_submit_case_ok';
+const ADMIN_SESSION_KEY = 'phlk_admin_ok';
 
 const BLANK = {
   title: '', summary: '', where: '', fee: '', duration: '',
@@ -19,6 +22,18 @@ const BLANK = {
   documents: [{ name: '', note: '' }],
   special: [], notes: [], warnings: [],
 };
+
+function toFormState(c, isCust) {
+  return {
+    title: c.title, summary: c.summary, where: c.where, fee: c.fee, duration: c.duration,
+    number: c.number, source: c.source, category: c.category || [], keywords: c.keywords || [],
+    editPassword: isCust ? (c.editPassword || '') : '',
+    recipientName: c.submittedBy?.name || '', recipientEmail: c.submittedBy?.email || '',
+    steps: c.steps?.length ? c.steps.map((s) => ({ text: s.text || '', detail: s.detail || '', formsLink: !!s.formsLink })) : [{ text: '', detail: '', formsLink: false }],
+    documents: c.documents?.length ? c.documents.map((d) => ({ name: d.name || '', note: d.note || '' })) : [{ name: '', note: '' }],
+    special: c.special || [], notes: (c.notes || []).map((n) => ({ note: n })), warnings: (c.warnings || []).map((w) => ({ warning: w })),
+  };
+}
 
 function ListEditor({ label, rows, setRows, fields, addRow, accent = 'var(--blue-600)' }) {
   return (
@@ -57,62 +72,97 @@ function ListEditor({ label, rows, setRows, fields, addRow, accent = 'var(--blue
   );
 }
 
-export default function AdminCaseEditor() {
+export default function AdminCaseEditor({ reviewMode = false }) {
   const { id } = useParams();
-  const location = useLocation();
-  const isNew = location.pathname === '/admin/new';
+  const isNew = !reviewMode && id === undefined;
   const { reload } = useOutletContext();
   const navigate = useNavigate();
+  const [hasMaster, setHasMaster] = useState(() => sessionStorage.getItem(ADMIN_SESSION_KEY) === '1');
   const [form, setForm] = useState(null);
-  const [custom, setCustom] = useState(isNew);
+  const [custom, setCustom] = useState(isNew || reviewMode);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [submittedOk, setSubmittedOk] = useState(false);
   const [error, setError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [casePassword, setCasePassword] = useState(null);
-  const [unlocked, setUnlocked] = useState(isNew);
+  const [unlocked, setUnlocked] = useState(isNew || reviewMode);
   const [pwInput, setPwInput] = useState('');
   const [pwError, setPwError] = useState(false);
 
+  const isPublicSubmit = isNew && !hasMaster;
+
+  useEffect(() => {
+    const onUnlock = () => setHasMaster(sessionStorage.getItem(ADMIN_SESSION_KEY) === '1');
+    window.addEventListener('phlk-admin-unlock', onUnlock);
+    return () => window.removeEventListener('phlk-admin-unlock', onUnlock);
+  }, []);
+
   useEffect(() => {
     setSaved(false);
+    setSubmittedOk(false);
     setError('');
     setPwInput('');
     setPwError(false);
     setConfirmDelete(false);
+
+    if (reviewMode) {
+      getPendingCase(id).then((c) => {
+        if (!c) { setError('Submission not found — it may already have been posted or discarded.'); return; }
+        setForm(toFormState(c, true));
+        setCustom(true);
+        setCasePassword(null);
+        setUnlocked(true);
+      });
+      return;
+    }
+
     if (isNew) {
       getAllCases().then((all) => setForm({ ...BLANK, number: all.length + 1 }));
       setCustom(true);
-      setCasePassword(ADMIN_PASSWORD);
-      setUnlocked(sessionStorage.getItem(NEW_CASE_SESSION_KEY) === '1');
+      if (hasMaster) {
+        setCasePassword(null);
+        setUnlocked(true);
+      } else {
+        setCasePassword(NEW_CASE_PASSWORD);
+        setUnlocked(sessionStorage.getItem(SUBMIT_SESSION_KEY) === '1');
+      }
       return;
     }
+
     Promise.all([getCase(id), isCustomCase(id)]).then(([c, isCust]) => {
       if (!c) { setError('Case not found.'); return; }
-      setForm({
-        title: c.title, summary: c.summary, where: c.where, fee: c.fee, duration: c.duration,
-        number: c.number, source: c.source, category: c.category || [], keywords: c.keywords || [],
-        editPassword: isCust ? (c.editPassword || '') : '',
-        steps: c.steps?.length ? c.steps.map((s) => ({ text: s.text || '', detail: s.detail || '', formsLink: !!s.formsLink })) : [{ text: '', detail: '', formsLink: false }],
-        documents: c.documents?.length ? c.documents.map((d) => ({ name: d.name || '', note: d.note || '' })) : [{ name: '', note: '' }],
-        special: c.special || [], notes: (c.notes || []).map((n) => ({ note: n })), warnings: (c.warnings || []).map((w) => ({ warning: w })),
-      });
+      setForm(toFormState(c, isCust));
       setCustom(isCust);
       const pw = isCust ? (c.editPassword || null) : (CASE_PASSWORDS[id] || null);
       setCasePassword(pw);
       setUnlocked(!pw || sessionStorage.getItem(`phlk_admin_case_ok_${id}`) === '1');
     });
-  }, [id, isNew]);
+  }, [id, isNew, reviewMode, hasMaster]);
 
   if (error) return <div className="alert alert-error">{error}</div>;
+
+  if (submittedOk) {
+    return (
+      <div className="card card-pad" style={{ maxWidth: 420 }}>
+        <div className="row gap-8" style={{ marginBottom: 12 }}>
+          <div className="icon-tile"><CheckCircle2 size={18} /></div>
+          <b>Thanks!</b>
+        </div>
+        <p className="muted small">Your case has been submitted for review. An admin will check it and publish it if everything looks good.</p>
+        <button type="button" className="btn btn-ghost btn-block mt-16" onClick={() => { setSubmittedOk(false); setForm({ ...BLANK }); }}>Submit another case</button>
+      </div>
+    );
+  }
+
   if (!form) return <div className="muted small">Loading…</div>;
 
   if (!unlocked) {
     const tryUnlock = (e) => {
       e.preventDefault();
       if (pwInput === casePassword) {
-        sessionStorage.setItem(isNew ? NEW_CASE_SESSION_KEY : `phlk_admin_case_ok_${id}`, '1');
+        sessionStorage.setItem(isNew ? SUBMIT_SESSION_KEY : `phlk_admin_case_ok_${id}`, '1');
         setUnlocked(true);
       } else {
         setPwError(true);
@@ -122,12 +172,12 @@ export default function AdminCaseEditor() {
       <form onSubmit={tryUnlock} className="card card-pad" style={{ maxWidth: 360 }}>
         <div className="row gap-8" style={{ marginBottom: 12 }}>
           <div className="icon-tile"><Lock size={18} /></div>
-          <b>{isNew ? 'Add a new case' : form.title}</b>
+          <b>{isNew ? 'Submit a new case' : form.title}</b>
         </div>
-        <p className="muted small">{isNew ? 'Confirm the admin password to create a new case.' : 'This case needs its own password to edit.'}</p>
+        <p className="muted small">{isNew ? 'Enter the new-case password to submit a case for review.' : 'This case needs its own password to edit.'}</p>
         <PasswordInput
           className="mt-8"
-          placeholder={isNew ? 'Admin password' : 'Case password'}
+          placeholder={isNew ? 'New-case password' : 'Case password'}
           value={pwInput}
           onChange={(e) => { setPwInput(e.target.value); setPwError(false); }}
           autoFocus
@@ -139,6 +189,7 @@ export default function AdminCaseEditor() {
   }
 
   const setField = (key, value) => setForm({ ...form, [key]: value });
+  const canSetCasePassword = !isPublicSubmit;
 
   const save = async (e) => {
     e.preventDefault();
@@ -162,7 +213,29 @@ export default function AdminCaseEditor() {
         ...(form.warnings.filter((w) => w.warning?.trim()).length ? { warnings: form.warnings.filter((w) => w.warning?.trim()).map((w) => w.warning.trim()) } : {}),
       };
       if (!payload.title) throw new Error('Title is required.');
-      if ((isNew || custom) && form.editPassword.trim()) payload.editPassword = form.editPassword.trim();
+      if (canSetCasePassword && form.editPassword.trim()) payload.editPassword = form.editPassword.trim();
+
+      if (isPublicSubmit) {
+        if (!form.recipientName.trim() || !form.recipientEmail.trim()) throw new Error('Enter your name and email.');
+        const [all, pending] = await Promise.all([getAllCases(), getPendingCases()]);
+        let newId = slugify(payload.title);
+        if (all.some((c) => c.id === newId) || pending.some((c) => c.id === newId)) newId = `${newId}-${Date.now().toString(36)}`;
+        await savePendingCase(newId, { ...payload, submittedBy: { name: form.recipientName.trim(), email: form.recipientEmail.trim() }, submittedAt: Date.now() });
+        try {
+          await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+            from_name: `New case submitted for review — ${payload.title}`,
+            from_email: form.recipientEmail.trim(),
+            reply_to: form.recipientEmail.trim(),
+            proof: '',
+            message: `A new case was submitted and is waiting for review.\n\nCase: ${payload.title}\nSubmitted by: ${form.recipientName.trim()} (${form.recipientEmail.trim()})\nReview link: ${window.location.origin}/admin/pending/${newId}`,
+            case_title: payload.title,
+            case_id: newId,
+            page: `/admin/pending/${newId}`,
+          }, { publicKey: EMAILJS_PUBLIC_KEY });
+        } catch { /* best-effort — don't block the submission if the email fails */ }
+        setSubmittedOk(true);
+        return;
+      }
 
       if (isNew) {
         if (!form.editPassword.trim()) throw new Error('Set a password for this new case.');
@@ -185,6 +258,11 @@ export default function AdminCaseEditor() {
           }, { publicKey: EMAILJS_PUBLIC_KEY });
         } catch { /* best-effort — don't block case creation if the email fails */ }
         navigate(`/admin/case/${newId}`);
+      } else if (reviewMode) {
+        await promotePendingCase(id, payload);
+        await reload();
+        navigate('/admin');
+        return;
       } else if (custom) {
         await saveCustomCase(id, payload);
         await reload();
@@ -205,9 +283,14 @@ export default function AdminCaseEditor() {
     setDeleting(true);
     setError('');
     try {
-      await deleteCase(id, custom);
-      await reload();
-      navigate('/admin');
+      if (reviewMode) {
+        await discardPendingCase(id);
+        navigate('/admin');
+      } else {
+        await deleteCase(id, custom);
+        await reload();
+        navigate('/admin');
+      }
     } catch (err) {
       setError(err.message || 'Could not delete.');
       setDeleting(false);
@@ -225,28 +308,43 @@ export default function AdminCaseEditor() {
           boxShadow: 'var(--shadow-blue)', border: '1px solid var(--blue-700)',
         }}
       >
-        <h2 style={{ fontSize: 20, color: '#fff' }}>{isNew ? 'New case' : form.title || '(untitled)'}</h2>
+        <h2 style={{ fontSize: 20, color: '#fff' }}>
+          {reviewMode ? 'Review submission' : isNew ? (isPublicSubmit ? 'Submit a new case' : 'New case') : (form.title || '(untitled)')}
+        </h2>
         <div className="row gap-8">
-          {!isNew && (
+          {!isNew && !reviewMode && (
             <button type="button" className="btn btn-ghost" style={{ color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }} onClick={() => setConfirmDelete(true)}>
               <Trash2 size={15} /> Delete case
             </button>
           )}
-          <button className="btn btn-white" disabled={saving}><Save size={15} /> {saving ? 'Saving…' : 'Save'}</button>
+          {reviewMode && (
+            <button type="button" className="btn btn-ghost" style={{ color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }} onClick={() => setConfirmDelete(true)}>
+              <Trash2 size={15} /> Discard
+            </button>
+          )}
+          <button className="btn btn-white" disabled={saving}>
+            <Save size={15} />
+            {' '}
+            {saving
+              ? (reviewMode ? 'Posting…' : isPublicSubmit ? 'Submitting…' : 'Saving…')
+              : (reviewMode ? 'Post' : isPublicSubmit ? 'Submit for review' : 'Save')}
+          </button>
         </div>
       </div>
 
       {confirmDelete && (
         <div className="alert alert-error mt-16" style={{ display: 'grid', gap: 10 }}>
-          <b>Delete "{form.title || '(untitled)'}" completely?</b>
+          <b>{reviewMode ? `Discard "${form.title || '(untitled)'}"?` : `Delete "${form.title || '(untitled)'}" completely?`}</b>
           <span className="small">
-            {custom
-              ? 'This permanently removes the case — it cannot be undone.'
-              : 'This hides the case everywhere on the site. It can be restored later from the admin home page.'}
+            {reviewMode
+              ? 'This removes the submission without publishing it — it cannot be undone.'
+              : custom
+                ? 'This permanently removes the case — it cannot be undone.'
+                : 'This hides the case everywhere on the site. It can be restored later from the admin home page.'}
           </span>
           <div className="row gap-8">
             <button type="button" className="btn btn-sm" style={{ background: 'var(--danger)', color: '#fff' }} disabled={deleting} onClick={remove}>
-              {deleting ? 'Deleting…' : 'Yes, delete it'}
+              {deleting ? (reviewMode ? 'Discarding…' : 'Deleting…') : (reviewMode ? 'Yes, discard it' : 'Yes, delete it')}
             </button>
             <button type="button" className="btn btn-ghost btn-sm" disabled={deleting} onClick={() => setConfirmDelete(false)}>Cancel</button>
           </div>
@@ -271,7 +369,7 @@ export default function AdminCaseEditor() {
           </div>
         </div>
 
-        {(isNew || custom) && (
+        {(isNew || custom) && canSetCasePassword && (
           <div className="field mt-16" style={{ maxWidth: 320 }}>
             <label className="small muted">Case password {isNew ? '(required — share this with whoever should edit just this case)' : '(change to rotate access)'}</label>
             <input
@@ -284,19 +382,21 @@ export default function AdminCaseEditor() {
           </div>
         )}
 
-        {isNew && (
+        {(isNew || reviewMode) && (
           <div className="grid grid-2 mt-16" style={{ maxWidth: 420 }}>
             <div className="field">
-              <label className="small muted">Who is this case for? (required)</label>
+              <label className="small muted">{isPublicSubmit ? 'Your name (required)' : reviewMode ? 'Submitted by (name)' : 'Who is this case for? (required)'}</label>
               <input
                 className="input no-icon"
-                placeholder="e.g. Nisha"
+                placeholder={isPublicSubmit ? 'Your name' : 'e.g. Nisha'}
                 value={form.recipientName}
                 onChange={(e) => setField('recipientName', e.target.value)}
               />
             </div>
             <div className="field">
-              <label className="small muted">Their email (required — the password above gets emailed to admin for forwarding)</label>
+              <label className="small muted">
+                {isPublicSubmit ? 'Your email (required)' : reviewMode ? 'Submitted by (email)' : "Their email (required — the password above gets emailed to admin for forwarding)"}
+              </label>
               <input
                 type="email"
                 className="input no-icon"

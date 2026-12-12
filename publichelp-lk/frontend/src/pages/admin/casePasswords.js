@@ -6,6 +6,13 @@
 // need the global admin password (there's nothing to hand out a password for
 // until the case already exists). Same caveat as the global password: this
 // is a client-side check, not real server-side security.
+// Lets someone who isn't the master admin submit a brand-new case for
+// review via /admin/new (shown there instead of the master password whenever
+// no admin session is active) — the submission lands in `pendingCases` and
+// only goes live once an admin opens it under /admin/pending/<id> and posts
+// it. Change this to rotate who can submit, independent of ADMIN_PASSWORD.
+export const NEW_CASE_PASSWORD = 'new-case-2026';
+
 export const CASE_PASSWORDS = {
   'ordinary-normal': 'ordinary-normal-2026',
   urgent: 'urgent-2026',

@@ -29,6 +29,14 @@ service cloud.firestore {
       allow read, write: if true;
     }
 
+    // Cases submitted via the public "submit a new case" flow, awaiting
+    // admin review before being posted into customCases. Same no-auth
+    // tradeoff as the collections above — anyone with the new-case password
+    // (not the master admin password) can write here.
+    match /pendingCases/{id} {
+      allow read, write: if true;
+    }
+
     // Tombstones for "deleted" static passport cases — a static case can't be
     // removed from the bundled data/passport.js at runtime, so deleting one
     // just writes a doc here (filtered out of every read); same no-auth
