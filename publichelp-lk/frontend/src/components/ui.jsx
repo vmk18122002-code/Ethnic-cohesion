@@ -1,6 +1,30 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ExternalLink, CalendarCheck, Phone, BookOpenCheck } from 'lucide-react';
+import { ExternalLink, CalendarCheck, Phone, BookOpenCheck, Eye, EyeOff } from 'lucide-react';
 import { LANGS, useLang } from '../context/LangContext.jsx';
+
+export function PasswordInput({ className = '', inputStyle, ...props }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="input-wrap">
+      <input
+        {...props}
+        type={show ? 'text' : 'password'}
+        className={`input no-icon ${className}`}
+        style={{ paddingRight: 42, ...inputStyle }}
+      />
+      <button
+        type="button"
+        className="input-action"
+        onClick={() => setShow((s) => !s)}
+        tabIndex={-1}
+        aria-label={show ? 'Hide password' : 'Show password'}
+      >
+        {show ? <EyeOff size={16} /> : <Eye size={16} />}
+      </button>
+    </div>
+  );
+}
 
 export function Logo({ dark = false, compact = false }) {
   return (

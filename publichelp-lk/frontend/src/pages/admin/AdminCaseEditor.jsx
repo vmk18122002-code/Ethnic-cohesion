@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
+import emailjs from '@emailjs/browser';
 import { Plus, Trash2, Save, CheckCircle2, Lock } from 'lucide-react';
 import { sources, categories } from '../../data/passport.js';
 import { deleteCase, getAllCases, getCase, isCustomCase, saveCaseOverride, saveCustomCase, slugify } from '../../lib/caseStore.js';
 import { CASE_PASSWORDS } from './casePasswords.js';
+import { ADMIN_PASSWORD } from './AdminGate.jsx';
+import { PasswordInput } from '../../components/ui.jsx';
+import { EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY } from '../../lib/emailjs.js';
+
+const NEW_CASE_SESSION_KEY = 'phlk_admin_new_case_ok';
 
 const BLANK = {
   title: '', summary: '', where: '', fee: '', duration: '',
   number: 1, source: Object.keys(sources)[0], category: [], keywords: [], editPassword: '',
+  recipientName: '', recipientEmail: '',
   steps: [{ text: '', detail: '', formsLink: false }],
   documents: [{ name: '', note: '' }],
   special: [], notes: [], warnings: [],
@@ -77,8 +84,8 @@ export default function AdminCaseEditor() {
     if (isNew) {
       getAllCases().then((all) => setForm({ ...BLANK, number: all.length + 1 }));
       setCustom(true);
-      setCasePassword(null);
-      setUnlocked(true); // creation only needs the master admin password (gated upstream)
+      setCasePassword(ADMIN_PASSWORD);
+      setUnlocked(sessionStorage.getItem(NEW_CASE_SESSION_KEY) === '1');
       return;
     }
     Promise.all([getCase(id), isCustomCase(id)]).then(([c, isCust]) => {
@@ -105,7 +112,7 @@ export default function AdminCaseEditor() {
     const tryUnlock = (e) => {
       e.preventDefault();
       if (pwInput === casePassword) {
-        sessionStorage.setItem(`phlk_admin_case_ok_${id}`, '1');
+        sessionStorage.setItem(isNew ? NEW_CASE_SESSION_KEY : `phlk_admin_case_ok_${id}`, '1');
         setUnlocked(true);
       } else {
         setPwError(true);
@@ -115,13 +122,12 @@ export default function AdminCaseEditor() {
       <form onSubmit={tryUnlock} className="card card-pad" style={{ maxWidth: 360 }}>
         <div className="row gap-8" style={{ marginBottom: 12 }}>
           <div className="icon-tile"><Lock size={18} /></div>
-          <b>{form.title}</b>
+          <b>{isNew ? 'Add a new case' : form.title}</b>
         </div>
-        <p className="muted small">This case needs its own password to edit.</p>
-        <input
-          type="password"
-          className="input no-icon mt-8"
-          placeholder="Case password"
+        <p className="muted small">{isNew ? 'Confirm the admin password to create a new case.' : 'This case needs its own password to edit.'}</p>
+        <PasswordInput
+          className="mt-8"
+          placeholder={isNew ? 'Admin password' : 'Case password'}
           value={pwInput}
           onChange={(e) => { setPwInput(e.target.value); setPwError(false); }}
           autoFocus
@@ -160,11 +166,24 @@ export default function AdminCaseEditor() {
 
       if (isNew) {
         if (!form.editPassword.trim()) throw new Error('Set a password for this new case.');
+        if (!form.recipientName.trim() || !form.recipientEmail.trim()) throw new Error('Enter who this case is for and their email.');
         const all = await getAllCases();
         let newId = slugify(payload.title);
         if (all.some((c) => c.id === newId)) newId = `${newId}-${Date.now().toString(36)}`;
         await saveCustomCase(newId, payload);
         await reload();
+        try {
+          await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+            from_name: `New case added — ${payload.title}`,
+            from_email: form.recipientEmail.trim(),
+            reply_to: form.recipientEmail.trim(),
+            proof: '',
+            message: `A new case was added to the admin dashboard.\n\nCase: ${payload.title}\nAssigned to: ${form.recipientName.trim()} (${form.recipientEmail.trim()})\nCase password: ${form.editPassword.trim()}\nEdit link: ${window.location.origin}/admin/case/${newId}\n\nForward the password and edit link above to ${form.recipientName.trim()}.`,
+            case_title: payload.title,
+            case_id: newId,
+            page: `/admin/case/${newId}`,
+          }, { publicKey: EMAILJS_PUBLIC_KEY });
+        } catch { /* best-effort — don't block case creation if the email fails */ }
         navigate(`/admin/case/${newId}`);
       } else if (custom) {
         await saveCustomCase(id, payload);
@@ -262,6 +281,30 @@ export default function AdminCaseEditor() {
               value={form.editPassword}
               onChange={(e) => setField('editPassword', e.target.value)}
             />
+          </div>
+        )}
+
+        {isNew && (
+          <div className="grid grid-2 mt-16" style={{ maxWidth: 420 }}>
+            <div className="field">
+              <label className="small muted">Who is this case for? (required)</label>
+              <input
+                className="input no-icon"
+                placeholder="e.g. Nisha"
+                value={form.recipientName}
+                onChange={(e) => setField('recipientName', e.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label className="small muted">Their email (required — the password above gets emailed to admin for forwarding)</label>
+              <input
+                type="email"
+                className="input no-icon"
+                placeholder="name@example.com"
+                value={form.recipientEmail}
+                onChange={(e) => setField('recipientEmail', e.target.value)}
+              />
+            </div>
           </div>
         )}
 

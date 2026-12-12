@@ -4,10 +4,7 @@ import { AlertTriangle, X, Send, CheckCircle2 } from 'lucide-react';
 import emailjs from '@emailjs/browser';
 import { useLang } from '../context/LangContext.jsx';
 import { getAllCases } from '../lib/caseStore.js';
-
-const EMAILJS_SERVICE_ID = 'service_14onijw';
-const EMAILJS_TEMPLATE_ID = 'template_8e9q9eg';
-const EMAILJS_PUBLIC_KEY = '1O9eu4fEcwq4DNk3F';
+import { EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY } from '../lib/emailjs.js';
 
 // Lets a visitor flag a wrong/outdated step directly from the case page.
 // Sends straight to the team's inbox via EmailJS — no backend involved.

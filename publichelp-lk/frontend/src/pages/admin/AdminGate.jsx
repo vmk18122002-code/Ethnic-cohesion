@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Lock } from 'lucide-react';
+import { PasswordInput } from '../../components/ui.jsx';
 
 // Simple client-side gate — not real server-side security (there's no
 // Firebase Auth on this project, see project memory on why login was
@@ -7,7 +8,7 @@ import { Lock } from 'lucide-react';
 // who inspects the bundle can read ADMIN_PASSWORD or call Firestore
 // directly. Good enough for a small team dashboard, not a security boundary.
 // Change the password by editing the constant below.
-const ADMIN_PASSWORD = 'publichelp-admin-2026';
+export const ADMIN_PASSWORD = 'publichelp-admin-2026';
 const SESSION_KEY = 'phlk_admin_ok';
 
 export default function AdminGate({ children }) {
@@ -35,9 +36,7 @@ export default function AdminGate({ children }) {
           <div className="icon-tile"><Lock size={20} /></div>
           <b style={{ fontSize: 17 }}>Admin access</b>
         </div>
-        <input
-          type="password"
-          className="input no-icon"
+        <PasswordInput
           placeholder="Password"
           value={input}
           onChange={(e) => { setInput(e.target.value); setError(false); }}
