@@ -101,6 +101,20 @@ export default function Sidebar({ collapsed, setCollapsed, mobile, open, setOpen
           </div>
         ))}
       </nav>
+
+      {mobile && (
+        <div style={{ padding: '10px 14px 18px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+          <NavLink to="/admin" onClick={() => setOpen(false)} className={({ isActive }) => `side-link ${isActive ? 'active' : ''}`}>
+            {({ isActive }) => (
+              <>
+                {isActive && <span className="active-bg" />}
+                <ShieldCheck size={19} />
+                <span>Admin</span>
+              </>
+            )}
+          </NavLink>
+        </div>
+      )}
     </motion.aside>
   );
 

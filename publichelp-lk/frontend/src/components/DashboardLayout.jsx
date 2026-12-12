@@ -4,17 +4,7 @@ import { Menu, Search, Phone, ShieldCheck } from 'lucide-react';
 import Sidebar, { useNav } from './Sidebar.jsx';
 import { HelpFab, LangSwitch } from './ui.jsx';
 import { useLang } from '../context/LangContext.jsx';
-
-function useIsMobile(query = '(max-width: 1024px)') {
-  const [match, setMatch] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const fn = (e) => setMatch(e.matches);
-    mq.addEventListener('change', fn);
-    return () => mq.removeEventListener('change', fn);
-  }, [query]);
-  return match;
-}
+import { useIsMobile } from '../lib/useIsMobile.js';
 
 export default function DashboardLayout() {
   const { t } = useLang();
